@@ -328,6 +328,10 @@ TEMPLATE = r'''<!doctype html>
   --dot:#202A44; --scrim:rgba(3,6,14,.6);
   --c-kw:#A5AAFA; --c-ty:#6FCFBE; --c-str:#7FD6A6; --c-num:#E0B574; --c-com:#667292; --c-fn:#8FB0F0; --c-pre:#8089B0; color-scheme:dark}
 
+/* line colours */
+:root{--c-write:#059669;--c-call:#8A94A8;--c-use:#A3ABBE;--c-read:var(--accent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-write:#5FD3A5;--c-call:#7E8AA8;--c-use:#6C7898}}
+:root[data-theme="dark"]{--c-write:#5FD3A5;--c-call:#7E8AA8;--c-use:#6C7898}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -438,7 +442,7 @@ svg{display:block;flex:none}
 .badge b{color:var(--accent);font-family:var(--font-mono);font-weight:600}
 .keys{position:absolute;bottom:12px;right:16px;font-size:11.5px;color:var(--muted);z-index:3}
 .world{position:relative;transform-origin:0 0;transition:transform .4s ease}
-.node{position:absolute;animation:nodein .5s cubic-bezier(.2,.8,.2,1) both;transition:left .55s cubic-bezier(.2,.8,.2,1),top .55s cubic-bezier(.2,.8,.2,1),box-shadow .5s,border-color .5s;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.node{position:absolute;animation:nodein .5s cubic-bezier(.2,.8,.2,1) backwards;transition:left .55s cubic-bezier(.2,.8,.2,1),top .55s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s,opacity .35s;cursor:pointer;z-index:1;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .node.on{border-color:var(--accent-line);box-shadow:var(--shadow-on)}
 .nh.solo{border-bottom:0}
 .nh{display:flex;align-items:center;gap:8px;padding:0 12px;height:44px;border-bottom:1px solid var(--line)}
@@ -457,8 +461,8 @@ svg{display:block;flex:none}
 .proc .sub{font-size:12px;color:var(--muted);margin-left:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .proc .nn{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-left:auto;background:var(--soft);padding:1px 7px;border-radius:999px}
 .colh{position:absolute;top:6px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.edges{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
-.edge{animation:fadein .6s ease both}
+.edges{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
+.edge{animation:fadein .6s ease backwards;transition:opacity .35s}
 .edge.quiet .base{stroke:var(--edge);stroke-width:1.3}
 .edge .base{fill:none;stroke:var(--edge);stroke-width:1.6}
 .edge.on .base{stroke:var(--accent);stroke-width:2;opacity:.45}
@@ -503,6 +507,70 @@ svg{display:block;flex:none}
   .sum h1{font-size:24px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* designed lines */
+.edge{--ec:var(--c-read)}
+.edge.k-write{--ec:var(--c-write)}.edge.k-call{--ec:var(--c-call)}.edge.k-use{--ec:var(--c-use)}
+.edge .halo{fill:none;stroke:var(--card);stroke-width:6;opacity:.9}
+.edge .base{fill:none;stroke:var(--ec);stroke-width:1.7;opacity:.5;transition:opacity .25s,stroke-width .25s}
+.edge.k-call .base{stroke-dasharray:5 5}
+.edge.on .base{stroke:var(--ec);stroke-width:2.1;opacity:.9}
+.edge.hot .base{stroke-width:2.8;opacity:1}
+.edge .flow{fill:none;stroke:var(--ec);stroke-width:3;stroke-linecap:round;stroke-dasharray:1 12;animation:flow 1s linear infinite}
+.edge .port{fill:var(--card);stroke:var(--ec);stroke-width:1.8}
+.mk{fill:var(--c-read)}.mk-write{fill:var(--c-write)}.mk-call{fill:var(--c-call)}.mk-use{fill:var(--c-use)}
+.edge.dim{opacity:.22}.edge.fade{opacity:.12}
+.edge.on .elab rect{stroke:var(--ec)}.edge.on .elab text{fill:var(--ec)}
+/* clickable boxes */
+.node:hover{border-color:var(--accent-line)}
+.node.dim{opacity:.35}.node.fade{opacity:.3}
+.node.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),var(--shadow-on)}
+.node.nomore{cursor:default}
+.cv{display:flex;flex-direction:column;gap:16px;min-width:0}
+.seg{position:absolute;top:12px;right:14px;z-index:4;display:flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:8px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 2px rgba(15,23,42,.14)}
+.legend2{position:absolute;left:16px;bottom:12px;right:16px;z-index:3;display:flex;gap:14px;align-items:center;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.legend2 span{display:inline-flex;align-items:center;gap:6px}
+.lg{width:18px;height:0;border-top:2.5px solid var(--c-read);display:inline-block}
+.lg.write{border-color:var(--c-write)}.lg.call{border-top-style:dashed;border-color:var(--c-call)}
+.hintc{margin-left:auto}
+.elab{pointer-events:all;cursor:pointer}
+.elab:hover rect{fill:var(--accent-soft)}
+/* clickable code + explanation */
+.cl.click{cursor:pointer}.cl.click:hover{background:var(--soft)}
+.cl.sel{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.cl.rel{background:var(--soft)}
+.tip{font-size:12px;color:var(--muted)}
+.explain{border-top:1px solid var(--line);padding:14px 18px 16px;background:var(--soft);border-radius:0 0 16px 16px}
+.ex-h{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.ex-h b{color:var(--accent);font-weight:600}
+.ex-code{font-family:var(--font-mono);font-size:12.5px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:10px;overflow-x:auto;white-space:pre;color:var(--fg2)}
+.explain p{margin:0 0 4px;font-size:15px;line-height:1.55;color:var(--fg);max-width:75ch}
+.ibtn.sm{width:28px;height:28px;border-radius:8px}
+/* details card */
+.detail{padding:20px 22px 22px;animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+.dh2{display:flex;align-items:center;gap:10px}
+.dh2 svg{color:var(--accent)}
+.dh2 b{font-size:18px;font-family:var(--font-mono);letter-spacing:-.01em}
+.dtag{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft);border-radius:999px;padding:2px 9px}
+.dlead{font-size:15.5px;line-height:1.6;color:var(--fg2);margin:10px 0 16px;max-width:75ch}
+.dgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}
+.dgrid.one{grid-template-columns:1fr}
+.dfacts{display:flex;flex-direction:column;gap:10px;min-width:0}
+.dfact{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:start;font-size:13.5px}
+.dk{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.dv{display:flex;flex-wrap:wrap;gap:6px;color:var(--fg);min-width:0;overflow-wrap:anywhere}
+.dchip{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:2px 10px;font-family:var(--font-mono);font-size:12px;color:var(--accent)}
+.dchip:hover{background:var(--accent-soft);border-color:var(--accent-line)}
+.dbox{min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px 0 6px;background:var(--bg)}
+.dbox .lbl{padding:0 14px}
+.dcode{max-height:300px;overflow:auto;font-family:var(--font-mono);font-size:12.5px;line-height:1.7;padding-bottom:6px}
+.drows{padding:0 14px 8px}
+.dfields{padding:0 14px 8px;display:flex;flex-direction:column;gap:8px}
+.dfield{display:grid;grid-template-columns:auto auto 1fr;gap:2px 10px;align-items:baseline;font-size:12.5px}
+.dfield .t{font-family:var(--font-mono);color:var(--c-ty)}.dfield .n{font-family:var(--font-mono);font-weight:600}.dfield .s{color:var(--muted);grid-column:1/-1}
+@media (max-width:760px){.dgrid{grid-template-columns:1fr}.tip{display:none}}
 </style>
 </head><body><div id="root"></div>
 <script id="cflow-data" type="application/json">__CFLOW_DATA__</script>
@@ -889,8 +957,186 @@ function buildStages(model,project){
   return out;
 }
 
-/* ---------- Graph: one tidy layout per stage ---------- */
-const COLW=196,GAP=92,TOP=34;
+/* ---------- Details on click + plain-English line explanations ---------- */
+function plainType(f){
+  const t=String(f.type||'').replace(/\b(const|unsigned|signed|struct|volatile)\b/g,'').replace(/\s+/g,' ').trim();
+  const arr=String(f.dims||'').match(/\[[^\]]*\]/g)||[];
+  const sz=arr.length?arr[arr.length-1].slice(1,-1):'';
+  if(/\bchar\b/.test(t)&&!/\*/.test(t)&&arr.length)return 'text, up to '+(sz||'a fixed number of')+' characters';
+  if(/\*/.test(t))return 'points to another value in memory';
+  if(arr.length)return 'a list of '+arr.map(a=>a.slice(1,-1)).join(' × ')+' '+t+' values';
+  if(/^(int|long|short|size_t|time_t)/.test(t)||/int\d+_t/.test(t))return 'a whole number';
+  if(/^(float|double)/.test(t))return 'a decimal number';
+  if(/^char$/.test(t))return 'a single character';
+  if(/^(bool|_Bool)$/.test(t))return 'true or false';
+  return 'a '+t+' record';
+}
+const lowerFirst=s=>s?s.charAt(0).toLowerCase()+s.slice(1):s;
+function fnLead(f,model){
+  const nmOfs=l=>[...new Set(l.map(baseName))].map(k=>{const x=model.fileNodes.find(y=>y.key===k);return x?x.name:k;});
+  if(f.name==='main')return 'The starting point of the program.'+(f.calls.length?' It runs '+joinList(f.calls.map(c=>c+'()'))+' in order.':'');
+  if(f.kind==='load'){const nm=nmOfs(f.reads);return 'Opens '+(nm.length?joinList(nm):'a file')+' and reads it'+(f.loadStructs.length?', turning the lines into '+joinList(f.loadStructs.map(s=>s.name))+' records':'')+'.';}
+  if(f.kind==='save'){const nm=nmOfs(f.writes);return 'Saves results to '+(nm.length?joinList(nm):'a file')+(/a/.test(f.mode||'')?', adding to the end each time':'')+'.';}
+  if(f.kind==='score')return 'Makes the final decision from the evidence'+(f.calls.length?' gathered by '+joinList(f.calls.map(c=>c+'()')):'')+'.';
+  const d=describeFn(f);return d.charAt(0).toUpperCase()+d.slice(1)+'.';
+}
+function codeLines(model,file,a,b,max){
+  const p=model.codeByName[file];if(!p)return [];const out=[];
+  for(let n=a;n<=b&&out.length<max;n++)out.push({n,text:(p.lines[n-1]||'').replace(/\t/g,'    ')});
+  return out;
+}
+function detailFor(id,model){
+  if(!id)return null;
+  const i=id.indexOf(':'),kind=id.slice(0,i),key=id.slice(i+1);
+  const fnList=fs=>fs.map(f=>({label:f.name+'()',id:'fn:'+f.name}));
+  const fileItems=l=>[...new Set(l.map(baseName))].filter(k=>model.fileNodes.some(x=>x.key===k)).map(k=>({label:model.fileNodes.find(x=>x.key===k).name,id:'file:'+k}));
+  if(kind==='fn'){
+    const f=model.funcs.find(x=>x.name===key);if(!f)return null;
+    const callers=model.funcs.filter(g=>g.calls.includes(f.name));
+    const facts=[];
+    const pt=f.paramText.replace(/\s+/g,' ').trim();
+    facts.push({k:'Takes in',v:(pt&&pt!=='void')?pt:'nothing'});
+    const rt=f.ret.replace(/\b(static|inline|extern)\b/g,'').replace(/\s+/g,' ').trim();
+    facts.push({k:'Gives back',v:rt==='void'?'nothing':rt+(f.name==='main'&&f.retLit!=null?' (exit code '+f.retLit+')':'')});
+    if(f.calls.length)facts.push({k:'Calls',items:f.calls.map(c=>({label:c+'()',id:'fn:'+c}))});
+    if(callers.length)facts.push({k:'Called by',items:fnList(callers)});
+    const rd=fileItems(f.reads),wr=fileItems(f.writes);
+    if(rd.length)facts.push({k:'Reads',items:rd});
+    if(wr.length)facts.push({k:'Writes',items:wr});
+    if(f.stdinOps.length)facts.push({k:'Keyboard',v:'reads what the user types ('+f.stdinOps.join(', ')+')'});
+    if(f.stdoutOps.length)facts.push({k:'Screen',v:'prints with '+f.stdoutOps.join(', ')+(f.prints.length?' · "'+f.prints[0]+'"':'')});
+    if(f.structs.length)facts.push({k:'Works with',items:f.structs.map(s=>({label:s.name,id:s.id}))});
+    facts.push({k:'Where',v:f.file+' · lines '+f.start+'–'+f.end});
+    return {id,icon:'flow',title:f.name+'()',tag:'function',lead:fnLead(f,model),facts,box:{kind:'code',title:'Its code',lines:codeLines(model,f.file,f.start,f.end,60)}};
+  }
+  if(kind==='file'){
+    const x=model.fileNodes.find(y=>y.key===key);if(!x)return null;
+    const rd=model.funcs.filter(f=>f.reads.map(baseName).includes(key)),wr=model.funcs.filter(f=>f.writes.map(baseName).includes(key));
+    const lead={in:'Data the program reads. The code never changes it.',out:'A file the program creates or adds to.',inout:'The program reads this file and also writes to it.',unused:'Provided, but no code opens it.'}[x.role];
+    const facts=[{k:'Lines',v:x.provided?String(x.total):'not provided yet'}];
+    if(rd.length)facts.push({k:'Read by',items:fnList(rd)});
+    if(wr.length)facts.push({k:'Written by',items:fnList(wr)});
+    if(x.header&&x.preview[0])facts.push({k:'Columns',v:x.preview[0]});
+    const rows=x.provided?x.content.replace(/\r/g,'').split('\n').filter(l=>l.trim()!=='').slice(0,12):[];
+    return {id,icon:'doc',title:x.name,tag:{in:'input file',out:'output file',inout:'input and output',unused:'unused file'}[x.role],lead,facts,
+      box:{kind:'rows',title:x.provided?'What is inside (first '+rows.length+' lines)':'Not provided',rows:x.provided?rows:['Add this file in Manage Project Files to see its contents.']}};
+  }
+  if(kind==='struct'){
+    const s=model.structs.find(x=>x.name===key);if(!s)return null;
+    const users=model.funcs.filter(f=>f.structs.includes(s));
+    const facts=[];
+    if(s.size!=null)facts.push({k:'Size',v:s.size+' bytes in memory'});
+    if(users.length)facts.push({k:'Used by',items:fnList(users)});
+    facts.push({k:'Defined in',v:s.file+' · lines '+s.start+'–'+s.end});
+    return {id,icon:'table',title:s.name,tag:'record',lead:'A blank form the program fills in and passes around, with '+s.fields.length+' labelled box'+(s.fields.length===1?'':'es')+'.',facts,
+      box:{kind:'fields',title:'Its boxes',fields:s.fields.filter(f=>f.name).map(f=>({type:f.type,name:f.name+f.dims,say:plainType(f),bytes:f.bytes}))}};
+  }
+  if(kind==='io'){
+    const info={
+      stdin:{icon:'kbd',title:'Keyboard input',lead:'Text the user types while the program is running.',pick:f=>f.stdinOps.length,ops:f=>f.stdinOps},
+      args:{icon:'args',title:'Command-line arguments',lead:'Options typed after the program name when it is launched (argc and argv).',pick:f=>f.args,ops:f=>[]},
+      stdout:{icon:'console',title:'Console output',lead:'Everything the program shows on the screen.',pick:f=>f.stdoutOps.length,ops:f=>f.stdoutOps}}[key];
+    if(!info)return null;
+    const users=model.funcs.filter(info.pick);
+    const facts=[{k:'Used by',items:fnList(users)}];
+    const ops=[...new Set(users.flatMap(info.ops))];
+    if(ops.length)facts.push({k:'Functions',v:ops.join(', ')});
+    const pr=[...new Set(users.flatMap(f=>key==='stdout'?f.prints:[]))].slice(0,5);
+    return {id,icon:info.icon,title:info.title,tag:key==='stdout'?'output':'input',lead:info.lead,facts,
+      box:pr.length?{kind:'rows',title:'Messages it shows',rows:pr.map(s=>'"'+s+'"')}:null};
+  }
+  return null;
+}
+
+function explainLine(model,file,n){
+  const p=model.codeByName[file];if(!p)return null;
+  if(!p.ncLines)p.ncLines=p.nc.split('\n');
+  const raw=(p.lines[n-1]||'').trim(),nc=(p.ncLines[n-1]||'').trim(),cl=(p.cleanLines[n-1]||'').trim();
+  if(!raw)return null;
+  const fn=model.funcs.find(f=>f.file===file&&n>=f.start&&n<=f.end)||null;
+  const out=(say,jump)=>({say,jump:jump||null,fn:fn?fn.name:null,text:raw});
+  const cond=s=>{const m=/\(([\s\S]*)\)/.exec(s);const c=(m?m[1]:s).replace(/\s+/g,' ').trim();return c.length>64?c.slice(0,63)+'…':c;};
+  let m;
+  if(!nc&&/^(\/\/|\/\*|\*)/.test(raw))return out('A comment: a note for human readers. The computer ignores it.');
+  if((m=/^#\s*include\s*[<"]([^>"]+)[>"]/.exec(nc))){
+    const w={'stdio.h':'input and output (printing and reading files)','string.h':'text helpers such as copying and comparing','stdlib.h':'memory and general helpers','ctype.h':'checks on single characters, such as upper or lower case','time.h':'date and time','math.h':'maths functions'};
+    return out('Brings in '+m[1]+(w[m[1]]?', which provides '+w[m[1]]:'')+'.');
+  }
+  if((m=/^#\s*define\s+(\w+)\s+(.+)$/.exec(nc)))return out('Gives the name '+m[1]+' to the value '+m[2].trim()+', so it can be changed in one place.');
+  const st=model.structs.find(s=>s.file===file&&n>=s.start&&n<=s.end);
+  if(st){
+    if(n===st.start&&/typedef|struct/.test(cl)&&st.start!==st.end)return out('Starts the definition of '+st.name+', a blank form with '+st.fields.length+' labelled boxes.');
+    const fld=st.fields.find(f=>f.name&&new RegExp('\\b'+f.name+'\\b').test(cl));
+    if(fld)return out('A box called "'+fld.name+'" that holds '+plainType(fld)+'.');
+    if(n===st.end)return out('Ends the definition of '+st.name+'.');
+  }
+  if(fn&&n===fn.start&&!/^(if|for|while)\b/.test(cl))return out('Starts the function '+fn.name+'(). '+fnLead(fn,model));
+  if(fn&&n===fn.end&&cl==='}')return out('Ends the function '+fn.name+'().');
+  if(/\bfopen\s*\(/.test(nc)){
+    const mm=/fopen\s*\(\s*([^,]+?)\s*,\s*"([^"]*)"/.exec(nc);const mode=mm?mm[2]:'';
+    const verb=/^r/.test(mode)?'reading':/^a/.test(mode)?'adding to the end of it':/^w/.test(mode)?'writing (anything already there is replaced)':'use';
+    let what='a file';if(mm){const a=mm[1].trim();const lit=/^"([^"]*)"$/.exec(a);const d=model.defs[a];const dl=d&&/^"([^"]*)"$/.exec(d.trim());what=lit?lit[1]:dl?dl[1]:'the file named by '+a;}
+    return out('Opens '+what+' for '+verb+'. The result is a file handle the next lines use, or NULL if the file cannot be opened.');
+  }
+  if(/\bfclose\s*\(/.test(nc))return out('Closes the file, so everything is saved and the file is released.');
+  if(/\bfgets\s*\(/.test(nc)&&!/\b(while|if)\b/.test(cl))return out(/stdin/.test(nc)?'Reads one line that the user typed.':'Reads the next line of the file into a text buffer.');
+  if((m=/\b(f|s)scanf\s*\(\s*[^,]+,\s*"([^"]*)"/.exec(nc))&&!/\b(while|if)\b/.test(cl)){
+    const specs=[...m[2].matchAll(/%\*?\d*(\[[^\]]*\]|l?[a-zA-Z])/g)].map(x=>x[1]);
+    const d=specs.map(s=>/^\[\^(.)/.test(s)?'text up to "'+s.charAt(2)+'"':/^l?d$|^l?u$|^i$/.test(s)?'a whole number':/f$/.test(s)?'a decimal number':s==='s'?'a word':s==='c'?'a character':'a value');
+    return out('Picks '+(d.length?joinList(d):'values')+' out of '+(m[1]==='s'?'the text':'the file')+' using the pattern "'+m[2]+'" and stores them in variables.');
+  }
+  if((m=/\bfprintf\s*\(\s*(\w+)/.exec(nc))&&!/\b(while|if)\b/.test(cl))return out(/^(stdout|stderr)$/.test(m[1])?'Shows a formatted message on screen.':'Writes one formatted line into the file.');
+  if((m=/\b(printf|puts)\s*\(\s*"((?:\\.|[^"\\])*)"/.exec(nc))&&!/\b(while|if)\b/.test(cl)){const t=m[2].replace(/\\[nt]/g,' ').replace(/%[-+ #0-9.]*[a-zA-Z]/g,'…').replace(/\s+/g,' ').trim();return out('Shows "'+(t.length>46?t.slice(0,45)+'…':t)+'" on screen.');}
+  if(/\bscanf\s*\(/.test(nc)&&!/\b(while|if)\b/.test(cl))return out('Waits for the user to type a value and stores it in a variable.');
+  if(/\bperror\s*\(/.test(nc))return out('Prints a system message explaining why something failed.');
+  const lib=[[/\bstrtok\s*\(/,'Splits text into separate pieces at the separator characters.'],[/\bstrstr\s*\(/,'Checks whether one piece of text appears inside another.'],[/\bstrn?cmp\s*\(/,'Compares two pieces of text. 0 means they are the same.'],[/\bstrn?cpy\s*\(/,'Copies text into a variable.'],[/\bstrlen\s*\(/,'Counts the characters in a piece of text.'],[/\bstrchr\s*\(/,'Looks for a single character inside text.'],[/\b(tolower|toupper)\s*\(/,'Changes a letter to lower case or upper case.'],[/\b(malloc|calloc|realloc)\s*\(/,'Reserves memory for data that grows while the program runs.'],[/\bfree\s*\(/,'Gives reserved memory back.'],[/\bqsort\s*\(/,'Sorts the list.'],[/\bstrftime\s*\(/,'Turns the time into readable text.'],[/\btime\s*\(/,'Gets the current time.'],[/\b(memset|memcpy)\s*\(/,'Fills or copies a block of memory.'],[/\b(atoi|atof|strtol)\s*\(/,'Turns text into a number.']];
+  if(!/^(if|while|for|else)\b/.test(cl)){for(const [re,say] of lib)if(re.test(nc))return out(say);}
+  if(/^else\s+if\b/.test(cl))return out('Otherwise, checks another condition: '+cond(nc||cl)+'.');
+  if(/^else\b/.test(cl))return out('Otherwise, runs this block instead.');
+  if(/^if\b/.test(cl)){
+    if(/==\s*NULL|!\s*\w+\s*\)|\(\s*!\s*\w+/.test(cl))return out('Checks whether something is missing (NULL), such as a file that could not be opened. If so, the lines inside deal with the problem.');
+    return out('Checks a condition: '+cond(nc||cl)+'. The lines inside only run when it is true.');
+  }
+  if(/^for\b/.test(cl)){
+    const f=/for\s*\(\s*(?:int\s+|size_t\s+)?(\w+)\s*=\s*([^;]+);\s*([^;]+);/.exec(cl);
+    return out(f?'A loop: starts with '+f[1]+' = '+f[2].trim()+' and repeats while '+f[3].trim()+', moving on each time.':'A loop that repeats the lines inside.');
+  }
+  if(/^while\b/.test(cl)){
+    if(/fgets|fscanf|getline/.test(nc))return out('Keeps looping while there is another line to read'+(/<\s*\w+/.test(cl)?' and there is still room to store it':'')+'.');
+    return out('Keeps repeating the lines inside while: '+cond(nc||cl)+'.');
+  }
+  if(/^do\b/.test(cl))return out('Starts a loop that always runs at least once.');
+  if(/^switch\b/.test(cl))return out('Picks one block of code to run depending on a value.');
+  if(/^case\b/.test(cl))return out('One possible value for the choice above.');
+  if(/^break\b/.test(cl))return out('Leaves the loop or choice right now.');
+  if(/^continue\b/.test(cl))return out('Skips to the next round of the loop.');
+  if((m=/^return\b\s*(.*);/.exec(cl))){
+    const v=m[1].trim();
+    if(fn&&fn.name==='main')return out('Ends the program'+(v==='0'?'. Returning 0 means it finished without errors.':v?', reporting '+v+' to the operating system.':'.'));
+    return out(v?'Hands '+(v.length>40?'the result':v)+' back to the code that called '+(fn?fn.name+'()':'this function')+'.':'Leaves the function early.');
+  }
+  const calls=[...cl.matchAll(/\b([A-Za-z_]\w*)\s*\(/g)].map(x=>x[1]).filter(nm=>model.funcs.some(g=>g.name===nm)&&!(fn&&nm===fn.name&&n===fn.start));
+  if(calls.length){const g=model.funcs.find(x=>x.name===calls[0]);return out('Runs '+g.name+'(). '+fnLead(g,model),g.name);}
+  if(/\+\+|--/.test(cl)&&!/=/.test(cl))return out('Counts up (or down) by one.');
+  if((m=/(\w+(?:\[[^\]]*\])*(?:->\w+|\.\w+)*)\s*\+=\s*(.+);/.exec(cl)))return out('Adds '+m[2].trim()+' to '+m[1]+'.');
+  if(/=\s*'\\0'\s*;/.test(nc))return out('Puts the end-of-text marker in place, so the text is properly finished.');
+  if((m=/^(?:const\s+)?(?:struct\s+)?[A-Za-z_]\w*[\s*]+(\w+)((?:\[[^\]]*\])*)\s*(?:=\s*(.+))?;$/.exec(cl))){
+    const isChar=/^(?:const\s+)?char\b/.test(cl),dm=/\[([^\]]*)\]/.exec(m[2]||'');
+    if(m[3]&&/^&/.test(m[3].trim()))return out('Creates '+m[1]+' as a shortcut that points at '+m[3].trim().slice(1)+', so the next lines can fill it in directly.');
+    if(m[3])return out('Creates a variable called '+m[1]+' and starts it at '+m[3].trim()+'.');
+    if(isChar&&dm)return out('Sets aside room for text called '+m[1]+' (up to '+dm[1]+' characters).');
+    return out('Sets aside space for '+(m[2]?'a list called '+m[1]:'a variable called '+m[1])+'.');
+  }
+  if((m=/^([A-Za-z_][\w.\->\[\]()* +]*?)\s*=\s*([^=].*);$/.exec(cl)))return out('Stores '+(m[2].length>40?'a value':m[2].trim())+' in '+m[1].trim()+'.');
+  if(cl==='{')return out('Opens a block of code.');
+  if(cl==='}'||cl==='};')return out('Closes a block of code.');
+  {let k=n-1;while(k>0&&!(p.cleanLines[k-1]||'').trim())k--;const prev=(p.cleanLines[k-1]||'').trim();
+   if(prev&&/[,(&|+\-*\/=]$/.test(prev))return out('Continues the statement from the line above.');}
+  return out('Part of '+(fn?fn.name+'()':'the program')+'.'+(fn?' '+fnLead(fn,model):''));
+}
+
+/* ---------- Graph: layouts, line routing, per-stage views ---------- */
+const TOP=34;
 function nodeH(n,compact,dense){
   const d=n.d;
   if(n.type==='file')return compact?44:44+(d.provided?16+d.preview.length*22+(d.total>d.preview.length?26:0):46);
@@ -900,12 +1146,34 @@ function nodeH(n,compact,dense){
   return compact?44:52;
 }
 function layoutGraph(ns,raw,quiet){
-  const cw=quiet?190:200,gp=quiet?64:76;
+  const cw=quiet?190:200,gp=quiet?70:100;
   const dense=ns.filter(n=>n.type==='proc').length>8,VG=quiet||dense?14:22;
   const nodes=ns.map(n=>({...n,compact:quiet}));
   nodes.forEach(n=>{n.h=nodeH(n,quiet,dense);});
   const used=[0,1,2,3].filter(c=>nodes.some(n=>n.col===c));
-  const cols=used.map(c=>nodes.filter(n=>n.col===c));
+  let cols=used.map(c=>nodes.filter(n=>n.col===c));
+  /* order each column to reduce crossing lines (barycenter sweeps) */
+  const byId0={};nodes.forEach(n=>{byId0[n.id]=n;});
+  const colIdx={},nbr={};
+  const reidx=()=>cols.forEach((c,i)=>c.forEach(n=>{colIdx[n.id]=i;}));
+  reidx();nodes.forEach(n=>{nbr[n.id]=[];});
+  raw.filter(e=>byId0[e.from]&&byId0[e.to]&&byId0[e.from].col!==byId0[e.to].col).forEach(e=>{nbr[e.from].push(e.to);nbr[e.to].push(e.from);});
+  const rank={};
+  const setRank=()=>cols.forEach(c=>c.forEach((n,i)=>{rank[n.id]=c.length>1?i/(c.length-1):.5;}));
+  setRank();
+  const sweep=(ci,dir)=>{
+    const bc=n=>{
+      if(n.type==='more')return 2;
+      const ids=nbr[n.id].filter(id=>dir<0?colIdx[id]<ci:colIdx[id]>ci);
+      return ids.length?ids.reduce((a,id)=>a+rank[id],0)/ids.length:rank[n.id];
+    };
+    cols[ci]=cols[ci].map((n,i)=>({n,k:bc(n),i})).sort((a,b)=>a.k-b.k||a.i-b.i).map(x=>x.n);
+    setRank();
+  };
+  for(let p=0;p<4;p++){
+    for(let ci=1;ci<cols.length;ci++)sweep(ci,-1);
+    for(let ci=cols.length-2;ci>=0;ci--)sweep(ci,1);
+  }
   const colH=cols.map(c=>c.reduce((a,n)=>a+n.h,0)+VG*(c.length-1));
   const maxH=Math.max(0,...colH);
   cols.forEach((c,ci)=>{let y=TOP+(maxH-colH[ci])/2;c.forEach(n=>{n.x=ci*(cw+gp);n.y=y;n.w=cw;y+=n.h+VG;});});
@@ -928,7 +1196,7 @@ function layoutGraph(ns,raw,quiet){
     if(it.e.type==='call'){const bu=34+Math.min(40,Math.abs(y2-y1)*.12);d=`M${x1} ${y1} C${x1+bu} ${y1} ${x2+bu} ${y2} ${x2} ${y2}`;mx=x1+bu*.75;}
     else if(x2>=x1){const dx=Math.max(34,(x2-x1)*.5);d=`M${x1} ${y1} C${x1+dx} ${y1} ${x2-dx} ${y2} ${x2} ${y2}`;}
     else{const dx=Math.max(34,(x1-x2)*.5);d=`M${x1} ${y1} C${x1-dx} ${y1} ${x2+dx} ${y2} ${x2} ${y2}`;}
-    return {...it.e,d,mx,my};
+    return {...it.e,d,mx,my,x1,y1,x2,y2};
   });
   const labels={0:'Inputs',1:'Structs',2:'Functions',3:'Outputs'};
   return {W,H,nodes,edges,quiet,colLabels:used.map((c,i)=>({x:i*(cw+gp),t:labels[c]})),empty:nodes.length===0};
@@ -990,21 +1258,19 @@ function buildGraph(model,stages){
     if(f.name!=='main'&&!f.asEdge&&f.kind!=='load')f.structs.forEach(s=>add(s.id,'fn:'+f.name,f.name,'','use'));
     if(f.name!=='main')f.calls.forEach(c=>{const g=funcs.find(x=>x.name===c);if(g&&g.name!=='main'&&!g.asEdge)add('fn:'+f.name,'fn:'+c,f.name,'','call');});
   });
-  const byStage={};
+  /* the "everything" view */
+  let ns=nodes.slice();
+  const files=ns.filter(n=>n.type==='file');
+  if(files.length>8){const drop=new Set(files.slice(8).map(n=>n.id));ns=ns.filter(n=>!drop.has(n.id));ns.push({id:'file:__more',type:'more',col:0,d:{label:'+'+drop.size+' more files',sub:'not drawn'}});}
+  if(unused)ns.push({id:'file:__unused',type:'more',col:0,d:{label:'+'+unused+' unused file'+(unused===1?'':'s'),sub:'not read or written by the code'}});
+  more.forEach(m=>ns.push(m));
+  const all=layoutGraph(ns,raw.filter(e=>e.type!=='use'),true);
+  const byStage={},active={};
   stages.forEach(s=>{
-    if(s.kind==='main'){
-      let ns=nodes.slice();
-      const files=ns.filter(n=>n.type==='file');
-      if(files.length>8){const drop=new Set(files.slice(8).map(n=>n.id));ns=ns.filter(n=>!drop.has(n.id));ns.push({id:'file:__more',type:'more',col:0,d:{label:'+'+drop.size+' more files',sub:'not drawn'}});}
-      if(unused)ns.push({id:'file:__unused',type:'more',col:0,d:{label:'+'+unused+' unused file'+(unused===1?'':'s'),sub:'not read or written by the code'}});
-      more.forEach(m=>ns.push(m));
-      byStage[s.id]=layoutGraph(ns,raw.filter(e=>e.type!=='use'),true);
-    }else{
-      const a=activeSet(raw,s);
-      byStage[s.id]=layoutGraph(nodes.filter(n=>a.nodes.has(n.id)),raw.filter(e=>a.edges.has(e.id)),false);
-    }
+    const a=activeSet(raw,s);active[s.id]=a;
+    byStage[s.id]=s.kind==='main'?all:layoutGraph(nodes.filter(n=>a.nodes.has(n.id)),raw.filter(e=>a.edges.has(e.id)),false);
   });
-  return {byStage};
+  return {byStage,all,active};
 }
 
 /* ---------- UI ---------- */
@@ -1072,67 +1338,128 @@ function SummaryCard({stage,edit,ver,onEdit,onReset}){
     h('div',{className:'lbl'},"Why it's done this way"),
     h(Editable,{key:stage.id+'y'+ver,value:why,onCommit:t=>onEdit('why',t,stage.why)}));
 }
-function CodeCard({stage}){
+function CodeCard({stage,model,ln,setLn,sel,jumpTo}){
   const [full,setFull]=useState(false);
   const sn=stage.snippet,rows=full?sn.full:sn.compact;
   const canExpand=sn.full.filter(r=>r.type==='code').length>sn.compact.filter(r=>r.type==='code').length;
+  const selFn=sel&&sel.indexOf('fn:')===0?model.funcs.find(f=>'fn:'+f.name===sel):null;
+  const ex=ln?explainLine(model,ln.file,ln.n):null;
+  const pick=r=>setLn(ln&&ln.file===r.file&&ln.n===r.n?null:{file:r.file,n:r.n});
   return h('div',{className:'card code'},
     h('div',{className:'code-h'},
       h('span',{className:'fpill'},h(Icon,{name:'code',size:14}),sn.fileLabel),
-      sn.range&&h('span',{className:'range'},sn.range),rows.some(r=>r.key)&&h('span',{className:'legend'},h('i'),'input / output lines'),h('span',{className:'grow'}),
+      sn.range&&h('span',{className:'range'},sn.range),
+      rows.some(r=>r.key)&&h('span',{className:'legend'},h('i'),'input / output lines'),h('span',{className:'grow'}),
+      h('span',{className:'tip'},'Click any line to understand it'),
       canExpand&&h('button',{className:'ghost',onClick:()=>setFull(!full)},full?'Show essentials':'View full context',h(Icon,{name:full?'chevU':'chevD',size:14}))),
     h('div',{className:'code-b'+(full?' scroll':'')},rows.map((r,i)=>{
       if(r.type==='sep')return h('div',{key:i,className:'sp'});
       if(r.type==='gap')return h('div',{key:i,className:'cl gapl'},h('span',{className:'ln'}),h('span',{className:'lt'},'⋯'));
-      return h('div',{key:i,className:'cl'+(full&&!r.essential?' dim':'')+(r.key?' key':'')},h('span',{className:'ln'},r.n),h('span',{className:'lt'},highlight(r.text,stage.userTypes)));
-    })));
+      const on=ln&&ln.file===r.file&&ln.n===r.n,rel=selFn&&r.file===selFn.file&&r.n>=selFn.start&&r.n<=selFn.end;
+      return h('div',{key:i,role:'button',tabIndex:0,onClick:()=>pick(r),onKeyDown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(r);}},
+        className:'cl click'+(full&&!r.essential?' dim':'')+(r.key?' key':'')+(rel?' rel':'')+(on?' sel':'')},
+        h('span',{className:'ln'},r.n),h('span',{className:'lt'},highlight(r.text,stage.userTypes)));
+    })),
+    ex&&h('div',{className:'explain'},
+      h('div',{className:'ex-h'},h('b',null,'Line '+ln.n),ex.fn&&h('span',null,'in '+ex.fn+'()'),h('span',{className:'grow'}),
+        h('button',{className:'ibtn sm','aria-label':'Close explanation',onClick:()=>setLn(null)},h(Icon,{name:'x',size:14}))),
+      h('div',{className:'ex-code'},ex.text),
+      h('p',null,ex.say),
+      ex.jump&&h('button',{className:'ghost',onClick:()=>jumpTo('fn:'+ex.jump)},'Show '+ex.jump+'() in the diagram',h(Icon,{name:'chevR',size:14}))));
 }
 
-function Canvas({graph,stage}){
-  const ref=useRef(null);const [sz,setSz]=useState({w:800,h:600});
+function Detail({det,onClose,onPick,names}){
+  const ref=useRef(null);
+  useEffect(()=>{try{ref.current&&ref.current.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}},[det.id]);
+  const box=det.box;
+  return h('div',{className:'card detail',ref},
+    h('div',{className:'dh2'},h(Icon,{name:det.icon,size:18}),h('b',null,det.title),h('span',{className:'dtag'},det.tag),h('span',{className:'grow'}),
+      h('button',{className:'ibtn sm','aria-label':'Close details',onClick:onClose},h(Icon,{name:'x',size:15}))),
+    h('p',{className:'dlead'},det.lead),
+    h('div',{className:'dgrid'+(box?'':' one')},
+      h('div',{className:'dfacts'},det.facts.map((f,i)=>h('div',{key:i,className:'dfact'},h('span',{className:'dk'},f.k),
+        h('span',{className:'dv'},f.items?f.items.map((it,j)=>h('button',{key:j,className:'dchip',onClick:()=>onPick(it.id)},it.label)):f.v)))),
+      box&&h('div',{className:'dbox'},h('div',{className:'lbl'},box.title),
+        box.kind==='code'?h('div',{className:'dcode'},box.lines.map(l=>h('div',{key:l.n,className:'cl'},h('span',{className:'ln'},l.n),h('span',{className:'lt'},highlight(l.text,names))))):
+        box.kind==='rows'?h('div',{className:'drows'},box.rows.map((r,i)=>h('div',{key:i,className:'prow'},r))):
+        h('div',{className:'dfields'},box.fields.map((f,i)=>h('div',{key:i,className:'dfield'},h('span',{className:'t'},f.type),h('span',{className:'n'},f.name),h('span',{className:'s'},f.say+(f.bytes!=null?' · '+f.bytes+' B':''))))))));
+}
+
+function Canvas({graph,stage,model,mode,setMode,sel,select,clearSel}){
+  const ref=useRef(null);const [sz,setSz]=useState({w:900});const [hov,setHov]=useState(null);
   useLayoutEffect(()=>{
     const el=ref.current;if(!el)return;
-    const upd=()=>{const r=el.getBoundingClientRect();setSz({w:r.width,h:r.height});};
+    const upd=()=>{const r=el.getBoundingClientRect();setSz(s=>Math.abs(s.w-r.width)<1?s:{w:r.width});};
     upd();const ro=new ResizeObserver(upd);ro.observe(el);return()=>ro.disconnect();
   },[]);
-  const g=graph||{W:1,H:1,nodes:[],edges:[],colLabels:[],empty:true};
+  const isMain=stage.kind==='main',showAll=isMain||mode==='all';
+  const g=(graph&&(showAll?graph.all:graph.byStage[stage.id]))||{W:1,H:1,nodes:[],edges:[],colLabels:[],empty:true};
+  const act=(!isMain&&mode==='all'&&graph)?graph.active[stage.id]:null;
   const q=!!g.quiet;
   const sc=Math.max(.5,Math.min((sz.w-48)/g.W,1.25));
-  return h('div',{className:'panel',ref,style:{height:Math.max(240,Math.round(g.H*sc)+110)}},
-    h('div',{className:'badge'},h('b',null,stage.num),q?'Everything at a glance':stage.title),
-    h('div',{className:'keys'},'← → to move between stages'),
-    g.empty?h('div',{className:'empty'},'Nothing to draw for this stage.'):
-    h('div',{className:'panel-in'},h('div',{style:{width:g.W*sc,height:g.H*sc}},
-      h('div',{className:'world',style:{width:g.W,height:g.H,transform:'scale('+sc+')'}},
-        g.colLabels.map(c=>h('div',{key:c.t,className:'colh',style:{left:c.x+4}},c.t)),
-        g.nodes.map(n=>{
-          const st={left:n.x,top:n.y,width:n.w,height:n.h},d=n.d,cn='node'+(q?'':' on');
-          if(n.type==='file')return h('div',{key:n.id,className:cn+(d.provided?'':' missing'),style:st},
-            h('div',{className:'nh'+(n.compact?' solo':'')},h(Icon,{name:'doc',size:16}),h('span',{className:'nname'},d.name),h('span',{className:'ntag'},{in:'input',out:'output',inout:'in / out',unused:'unused'}[d.role])),
-            n.compact?null:d.provided?h('div',{className:'pv'},d.preview.map((l,i)=>h('div',{key:i,className:'prow'+(d.header&&i===0?' hd':'')},l))):h('div',{className:'pv prow hd'},'Not provided'),
-            !n.compact&&d.provided&&d.total>d.preview.length?h('div',{className:'more'},'+'+(d.total-d.preview.length)+' more lines'):null);
-          if(n.type==='io')return h('div',{key:n.id,className:cn,style:st},
-            h('div',{className:'nh'+(n.compact?' solo':'')},h(Icon,{name:d.icon,size:16}),h('span',{className:'nname'},d.title),h('span',{className:'ntag'},d.tag)),
-            n.compact?null:h('div',{className:'pv tight'},h('div',{className:'prow'},d.sub||'')));
-          if(n.type==='struct')return h('div',{key:n.id,className:cn,style:st},
-            h('div',{className:'nh'+(n.compact?' solo':'')},h(Icon,{name:'table',size:16}),h('span',{className:'nname'},d.name),h('span',{className:'ntag'},d.size!=null?d.size+' B':'')),
-            n.compact?null:h('div',{style:{paddingTop:6}},d.fields.slice(0,8).map((f,i)=>h('div',{key:i,className:'srow'},h('span',{className:'t'},f.name?f.type:''),h('span',{className:'n'},f.name?f.name+f.dims:f.type),h('span',{className:'b'},f.bytes!=null?f.bytes+' B':''))),d.fields.length>8&&h('div',{className:'srow'},h('span',{className:'n',style:{color:'var(--muted)'}},'+'+(d.fields.length-8)+' more fields'))));
-          if(n.type==='more')return h('div',{key:n.id,className:cn+' proc',style:{...st,borderStyle:'dashed'}},
-            h('div',{className:'l1'},h(Icon,{name:'flow',size:16}),h('span',{className:'nname'},d.label)),n.compact?null:h('div',{className:'sub'},d.sub));
-          return h('div',{key:n.id,className:cn+' proc',style:st},
-            h('div',{className:'l1'},h(Icon,{name:'flow',size:16}),h('span',{className:'nname'},d.f.name+'()'),d.num&&h('span',{className:'nn'},d.num)),
-            h('div',{className:'sub'},d.sub));
-        }),
-        h('svg',{className:'edges',width:g.W,height:g.H},
-          h('defs',null,['on','off'].map(k=>h('marker',{key:k,id:'arr-'+k,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:9,markerHeight:9,markerUnits:'userSpaceOnUse',orient:'auto'},h('path',{d:'M1 1.5 L9 5 L1 8.5z',style:{fill:k==='on'?'var(--accent)':'var(--edge)'}})))),
-          g.edges.map(e=>{
-            const lb=!q&&e.label&&e.label.length>12?e.label.slice(0,11)+'…':(!q?e.label:'');const lw=lb?lb.length*6.6+14:0;
-            return h('g',{key:e.id,className:'edge '+(q?'quiet':'on')},
-              h('path',{className:'base',d:e.d,markerEnd:'url(#arr-'+(q?'off':'on')+')'}),
-              !q&&h('path',{className:'flow',d:e.d}),
-              lb&&(e.type==='fill'||e.type==='write'||e.type==='read')&&h('g',{className:'elab'},h('rect',{x:e.mx-lw/2,y:e.my-10,width:lw,height:20,rx:10}),h('text',{x:e.mx,y:e.my+3.8,textAnchor:'middle'},lb)));
-          })))
-    )));
+  const hi=hov||sel;
+  const conn=useMemo(()=>{
+    if(!hi)return null;const es=new Set(),ns=new Set([hi]);const ow=hi.indexOf('fn:')===0?hi.slice(3):null;
+    g.edges.forEach(e=>{if(e.from===hi||e.to===hi||(ow&&e.owner===ow)){es.add(e.id);ns.add(e.from);ns.add(e.to);}});
+    return {es,ns};
+  },[hi,g]);
+  const det=sel?detailFor(sel,model):null;
+  const names=model.structs.map(s=>s.name);
+  const nodeCls=n=>{
+    let c='node';
+    if(act?act.nodes.has(n.id):!q)c+=' on';
+    if(act&&!act.nodes.has(n.id))c+=' dim';
+    if(conn&&!conn.ns.has(n.id))c+=' fade';
+    if(sel===n.id)c+=' sel';
+    if(n.type==='more')c+=' nomore';
+    return c;
+  };
+  const evt=n=>n.type==='more'?{}:{onMouseEnter:()=>setHov(n.id),onMouseLeave:()=>setHov(null),onClick:e=>{e.stopPropagation();select(n.id);}};
+  return h('div',{className:'cv'},
+    h('div',{className:'panel',ref,style:{height:Math.max(260,Math.round(g.H*sc)+120)},onClick:clearSel},
+      h('div',{className:'badge'},h('b',null,stage.num),showAll&&!isMain?'Everything, this step lit':q?'Everything at a glance':stage.title),
+      !isMain&&h('div',{className:'seg',role:'group','aria-label':'Diagram view',onClick:e=>e.stopPropagation()},
+        h('button',{className:mode==='focus'?'on':'',onClick:()=>setMode('focus')},'This step'),
+        h('button',{className:mode==='all'?'on':'',onClick:()=>setMode('all')},'Everything')),
+      h('div',{className:'legend2'},
+        h('span',null,h('i',{className:'lg read'}),'reads / fills'),h('span',null,h('i',{className:'lg write'}),'writes'),h('span',null,h('i',{className:'lg call'}),'calls'),
+        h('span',{className:'hintc'},'Click any box for details')),
+      g.empty?h('div',{className:'empty'},'Nothing to draw for this stage.'):
+      h('div',{className:'panel-in'},h('div',{style:{width:g.W*sc,height:g.H*sc}},
+        h('div',{className:'world',style:{width:g.W,height:g.H,transform:'scale('+sc+')'}},
+          h('svg',{className:'edges',width:g.W,height:g.H},
+            h('defs',null,['read','write','call','use'].map(k=>h('marker',{key:k,id:'ar-'+k,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:9,markerHeight:9,markerUnits:'userSpaceOnUse',orient:'auto'},h('path',{className:'mk mk-'+k,d:'M1 1.5 L9 5 L1 8.5z'})))),
+            g.edges.map(e=>{
+              const kind=e.type==='fill'?'read':e.type;
+              const on=act?act.edges.has(e.id):!q,hot=!!(conn&&conn.es.has(e.id)),dimE=act&&!act.edges.has(e.id),fade=conn&&!hot;
+              const lb=(on||hot)&&e.label&&(hot||!q)?(e.label.length>12?e.label.slice(0,11)+'…':e.label):'';const lw=lb?lb.length*6.6+14:0;
+              return h('g',{key:e.id,className:'edge k-'+kind+(on?' on':'')+(hot?' hot':'')+(dimE?' dim':'')+(fade?' fade':'')},
+                h('path',{className:'halo',d:e.d}),
+                h('path',{className:'base',d:e.d,markerEnd:'url(#ar-'+kind+')'}),
+                (on||hot)&&h('path',{className:'flow',d:e.d}),
+                h('circle',{className:'port',cx:e.x1,cy:e.y1,r:3.6}),h('circle',{className:'port',cx:e.x2,cy:e.y2,r:3.6}),
+                lb&&(kind==='read'||kind==='write')&&h('g',{className:'elab',onMouseEnter:()=>setHov('fn:'+e.owner),onMouseLeave:()=>setHov(null),onClick:ev=>{ev.stopPropagation();select('fn:'+e.owner);}},h('rect',{x:e.mx-lw/2,y:e.my-10,width:lw,height:20,rx:10}),h('text',{x:e.mx,y:e.my+3.8,textAnchor:'middle'},lb)));
+            })),
+          g.colLabels.map(c=>h('div',{key:c.t,className:'colh',style:{left:c.x+4}},c.t)),
+          g.nodes.map(n=>{
+            const st={left:n.x,top:n.y,width:n.w,height:n.h},d=n.d,cn=nodeCls(n),ev=evt(n);
+            if(n.type==='file')return h('div',{key:n.id,className:cn+(d.provided?'':' missing'),style:st,...ev},
+              h('div',{className:'nh'+(n.compact?' solo':'')},h(Icon,{name:'doc',size:16}),h('span',{className:'nname'},d.name),h('span',{className:'ntag'},{in:'input',out:'output',inout:'in / out',unused:'unused'}[d.role])),
+              n.compact?null:d.provided?h('div',{className:'pv'},d.preview.map((l,i)=>h('div',{key:i,className:'prow'+(d.header&&i===0?' hd':'')},l))):h('div',{className:'pv prow hd'},'Not provided'),
+              !n.compact&&d.provided&&d.total>d.preview.length?h('div',{className:'more'},'+'+(d.total-d.preview.length)+' more lines'):null);
+            if(n.type==='io')return h('div',{key:n.id,className:cn,style:st,...ev},
+              h('div',{className:'nh'+(n.compact?' solo':'')},h(Icon,{name:d.icon,size:16}),h('span',{className:'nname'},d.title),h('span',{className:'ntag'},d.tag)),
+              n.compact?null:h('div',{className:'pv tight'},h('div',{className:'prow'},d.sub||'')));
+            if(n.type==='struct')return h('div',{key:n.id,className:cn,style:st,...ev},
+              h('div',{className:'nh'+(n.compact?' solo':'')},h(Icon,{name:'table',size:16}),h('span',{className:'nname'},d.name),h('span',{className:'ntag'},d.size!=null?d.size+' B':'')),
+              n.compact?null:h('div',{style:{paddingTop:6}},d.fields.slice(0,8).map((f,i)=>h('div',{key:i,className:'srow'},h('span',{className:'t'},f.name?f.type:''),h('span',{className:'n'},f.name?f.name+f.dims:f.type),h('span',{className:'b'},f.bytes!=null?f.bytes+' B':''))),d.fields.length>8&&h('div',{className:'srow'},h('span',{className:'n',style:{color:'var(--muted)'}},'+'+(d.fields.length-8)+' more fields'))));
+            if(n.type==='more')return h('div',{key:n.id,className:cn+' proc',style:{...st,borderStyle:'dashed'}},
+              h('div',{className:'l1'},h(Icon,{name:'flow',size:16}),h('span',{className:'nname'},d.label)),n.compact?null:h('div',{className:'sub'},d.sub));
+            return h('div',{key:n.id,className:cn+' proc',style:st,...ev},
+              h('div',{className:'l1'},h(Icon,{name:'flow',size:16}),h('span',{className:'nname'},d.f.name+'()'),d.num&&h('span',{className:'nn'},d.num)),
+              h('div',{className:'sub'},d.sub));
+          }))))),
+    det&&h(Detail,{det,onClose:clearSel,onPick:select,names}));
 }
 
 function Header({project,stages,idx,go,theme,toggleTheme,openDrawer}){
@@ -1156,19 +1483,23 @@ function App(){
   const [idx,setIdx]=useState(0);
   const [edits,setEdits]=useState({});
   const [ver,setVer]=useState(0);
+  const [sel,setSel]=useState(null);
+  const [mode,setMode]=useState('focus');
+  const [ln,setLn]=useState(null);
   const [theme,setTheme]=useState(()=>{let t=null;try{t=localStorage.getItem('cflow-theme');}catch(e){}return t||'light';});
   useEffect(()=>{document.documentElement.setAttribute('data-theme',theme);try{localStorage.setItem('cflow-theme',theme);}catch(e){}},[theme]);
   const model=useMemo(()=>{try{return analyze(files);}catch(e){return {structs:[],funcs:[],fileNodes:[],defs:{},defLines:{},codeByName:{},hasCode:false};}},[files]);
   const stages=useMemo(()=>{try{return buildStages(model,project);}catch(e){return [];}},[model]);
-  const graph=useMemo(()=>{try{return buildGraph(model,stages);}catch(e){return {byStage:{}};}},[model,stages]);
+  const graph=useMemo(()=>{try{return buildGraph(model,stages);}catch(e){return {byStage:{},all:null,active:{}};}},[model,stages]);
   const cur=Math.min(idx,Math.max(0,stages.length-1));
   const go=i=>setIdx(Math.max(0,Math.min(stages.length-1,i)));
-  useEffect(()=>{try{window.scrollTo(0,0);}catch(e){}},[cur]);
+  useEffect(()=>{try{window.scrollTo(0,0);}catch(e){}setSel(null);setLn(null);},[cur]);
   useEffect(()=>{
     const onKey=e=>{
       const t=e.target;
       if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||(t.closest&&t.closest('[role=slider],[role=tab],[role=listbox],[data-baseweb=select]'))))return;
       if(e.metaKey||e.ctrlKey||e.altKey)return;
+      if(e.key==='Escape'){setSel(null);setLn(null);return;}
       if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();setIdx(i=>Math.min(stages.length-1,i+1));}
       else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();setIdx(i=>Math.max(0,i-1));}
       else if(e.key==='Home')setIdx(0);else if(e.key==='End')setIdx(stages.length-1);
@@ -1180,14 +1511,16 @@ function App(){
     return()=>{window.removeEventListener('keydown',onKey);try{if(pd&&pd.__cflowKey===onKey){pd.removeEventListener('keydown',onKey);pd.__cflowKey=null;}}catch(e){}};
   },[stages.length]);
   const stage=stages[cur];
+  const select=id=>{const g=stage&&graph.byStage[stage.id];if(g&&stage.kind!=='main'&&!g.nodes.some(n=>n.id===id)&&!(id.indexOf('fn:')===0&&g.edges.some(e=>e.owner===id.slice(3))))setMode('all');setSel(id);};
+  const clearSel=()=>setSel(null);
   const onEdit=(field,text,def)=>setEdits(o=>{const e={...(o[stage.id]||{})};if(!text||text===def)delete e[field];else e[field]=text;return {...o,[stage.id]:e};});
   const onReset=()=>{setEdits(o=>{const n={...o};delete n[stage.id];return n;});setVer(v=>v+1);};
   return h('div',{className:'app'},
     h(Header,{project,stages,idx:cur,go,theme,toggleTheme:()=>setTheme(t=>t==='dark'?'light':'dark')}),
     stage?h('main',{className:'stage'},
       h('section',{className:'left',key:stage.id+ver},h(SummaryCard,{stage,edit:edits[stage.id],ver,onEdit,onReset})),
-      h('section',{className:'right',key:'d'+stage.id},h(Canvas,{graph:graph.byStage[stage.id],stage})),
-      h('section',{className:'left',key:'c'+stage.id},h(CodeCard,{stage}))):
+      h('section',{className:'right',key:'d'+stage.id},h(Canvas,{graph,stage,model,mode,setMode,sel,select,clearSel})),
+      h('section',{className:'left',key:'c'+stage.id},h(CodeCard,{stage,model,ln,setLn,sel,jumpTo:select}))):
     h('main',{className:'stage'},h('div',{className:'card empty'},h('h2',{style:{color:'var(--fg)',margin:'0 0 8px'}},'Nothing to present yet'),h('p',{style:{margin:0}},'The code has no structs, functions or file operations to map. Add a .c file in the sidebar under Manage Project Files.'))));
 }
 if(typeof window!=='undefined')window.__cflow={analyze,buildStages,buildGraph};
