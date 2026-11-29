@@ -2,7 +2,7 @@
 C-Flow Presenter
 ----------------
 Turn any multi-file C project (plus the data files it reads) into a clean,
-visual, slide-style architecture walkthrough.
+visual, step-by-step walkthrough you can present.
 
 Run:   streamlit run app.py
 """
@@ -23,15 +23,132 @@ UPLOAD_TYPES = ["c", "h", "txt", "csv", "tsv", "log", "dat", "json", "ini", "cfg
 
 PAGE_CSS = """
 <style>
-  .block-container {padding: 1rem 1.25rem 0.5rem; max-width: 100%;}
-  footer {visibility: hidden;}
-  .cf-hero h1 {font-size: 2.1rem; letter-spacing: -0.02em; margin: 0 0 .25rem;}
-  .cf-hero p {color: #64748B; margin: 0 0 1.25rem; font-size: 1.02rem;}
-  .cf-steps {display:flex; gap:.6rem; flex-wrap:wrap; margin:.25rem 0 1.25rem;}
-  .cf-steps span {border:1px solid #E5E7EB; border-radius:999px; padding:.25rem .8rem;
-                  font-size:.85rem; color:#475569; background:#fff;}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+.stApp, .stMarkdown, .stTextInput input, .stTextArea textarea, .stButton button, .stTabs button {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.stApp {
+  background:
+    radial-gradient(900px 420px at 92% -8%, #E9EBFF 0, rgba(233,235,255,0) 62%),
+    radial-gradient(700px 380px at -5% 105%, #F1F3FF 0, rgba(241,243,255,0) 60%),
+    #FAFAFA;
+}
+header[data-testid="stHeader"] {background: transparent;}
+[data-testid="stAppDeployButton"] {display:none;}
+footer {visibility: hidden;}
+.block-container {padding: 1.1rem 2rem 1rem; max-width: 1240px;}
+
+/* top bar */
+.cf-nav {display:flex; align-items:center; justify-content:space-between; padding:.4rem 0 2.2rem;}
+.cf-brand {display:flex; align-items:center; gap:.65rem; font-weight:700; font-size:1.08rem; color:#0F172A; letter-spacing:-.01em;}
+.cf-logo {width:34px; height:34px; border-radius:11px; background:#4F46E5; display:grid; place-items:center; box-shadow:0 8px 18px -6px rgba(79,70,229,.55);}
+.cf-nav small {color:#64748B; font-size:.85rem;}
+
+/* hero */
+.cf-eyebrow {display:inline-flex; align-items:center; gap:.5rem; border:1px solid #D9DCF7; background:#fff; color:#4F46E5;
+  border-radius:999px; padding:.28rem .8rem; font-size:.78rem; font-weight:600; letter-spacing:.02em;}
+.cf-hero h1 {font-size:3rem; line-height:1.06; letter-spacing:-.035em; margin:1rem 0 1rem; color:#0F172A; font-weight:800; padding:0;}
+.cf-hero h1 span {color:#4F46E5;}
+.cf-hero p {color:#475569; font-size:1.08rem; line-height:1.6; max-width:34rem; margin:0 0 1.6rem;}
+.cf-feats {display:grid; gap:.95rem; margin:0 0 1.8rem;}
+.cf-feat {display:flex; gap:.85rem; align-items:flex-start;}
+.cf-feat .ic {flex:none; width:34px; height:34px; border-radius:10px; background:#EEF0FF; color:#4F46E5; display:grid; place-items:center;}
+.cf-feat b {display:block; color:#0F172A; font-size:.97rem; margin-bottom:.1rem;}
+.cf-feat span {color:#64748B; font-size:.9rem; line-height:1.45;}
+
+/* mini preview */
+.cf-mock {background:#fff; border:1px solid #E5E7EB; border-radius:16px; box-shadow:0 24px 48px -28px rgba(15,23,42,.35); overflow:hidden; max-width:35rem;}
+.cf-bar {display:flex; gap:6px; padding:.6rem .8rem; border-bottom:1px solid #EEF0F3; background:#FBFBFC;}
+.cf-bar i {width:9px; height:9px; border-radius:50%; background:#E2E5EA; display:block;}
+.cf-mp {display:flex; gap:.4rem; padding:.7rem .8rem .2rem; flex-wrap:wrap;}
+.cf-mp span {font-size:.72rem; color:#64748B; padding:.22rem .6rem; border-radius:999px; font-weight:500;}
+.cf-mp span.on {background:#EEF0FF; color:#4F46E5; border:1px solid #C7CBF5;}
+.cf-mb {display:grid; grid-template-columns: 1fr 1.3fr; gap:.9rem; padding:.7rem .8rem .9rem;}
+.cf-ml div {height:8px; border-radius:6px; background:#E9ECF1; margin-bottom:.5rem;}
+.cf-ml .h {height:12px; width:62%; background:#CBD0F7;}
+.cf-ml .s {width:70%;}
+.cf-ml .cc {height:56px; border-radius:10px; background:#F4F5F7; border:1px solid #E5E7EB; margin-top:.7rem;}
+.cf-mr {display:flex; align-items:center; gap:.35rem;}
+.cf-mr .n {flex:1; border:1px solid #E5E7EB; border-radius:10px; padding:.4rem .5rem; font-size:.66rem; color:#334155; font-weight:600; background:#fff;}
+.cf-mr .n i {display:block; height:5px; border-radius:4px; background:#EEF0F3; margin-top:.3rem;}
+.cf-mr .n.on {border-color:#C7CBF5; box-shadow:0 8px 18px -8px rgba(79,70,229,.45);}
+.cf-mr .a {flex:none; width:16px; height:2px; background:#4F46E5; border-radius:2px; position:relative; opacity:.7;}
+.cf-mr .a::after {content:""; position:absolute; right:-1px; top:-3px; border-left:6px solid #4F46E5; border-top:4px solid transparent; border-bottom:4px solid transparent;}
+
+/* add-project card */
+.st-key-addcard {background:#fff; border:1px solid #E5E7EB; border-radius:22px; padding:1.7rem 1.7rem 1.5rem;
+  box-shadow:0 1px 2px rgba(15,23,42,.04), 0 30px 60px -30px rgba(79,70,229,.32);}
+.cf-ch {margin:0 0 1rem;}
+.cf-ch b {display:block; font-size:1.3rem; letter-spacing:-.02em; color:#0F172A;}
+.cf-ch span {color:#64748B; font-size:.92rem;}
+[data-testid="stFileUploaderDropzone"] {border:1.5px dashed #C7CBF5; background:#F7F8FF; border-radius:16px; padding:1.7rem 1rem; transition:all .2s;}
+[data-testid="stFileUploaderDropzone"]:hover {background:#EEF0FF; border-color:#4F46E5;}
+[data-testid="stFileUploaderDropzone"] button {border-radius:10px; border:1px solid #C7CBF5; background:#fff; color:#4F46E5; font-weight:600;}
+.st-key-addcard [data-baseweb="tab-list"] {gap:.3rem;}
+.st-key-addcard [data-baseweb="tab"] {font-weight:600;}
+.st-key-addcard [data-baseweb="tab-highlight"] {background:#4F46E5;}
+.st-key-addcard [data-baseweb="tab"][aria-selected="true"] {color:#4F46E5;}
+.st-key-addcard textarea {font-family:'JetBrains Mono', ui-monospace, Menlo, monospace; font-size:.84rem; border-radius:12px;}
+.st-key-addcard input {border-radius:10px;}
+button[data-testid="stBaseButton-primary"], .stButton button[kind="primary"] {
+  background:#4F46E5; border:0; color:#fff; border-radius:12px; padding:.7rem 1.4rem; font-weight:600; font-size:1rem;
+  box-shadow:0 10px 22px -10px rgba(79,70,229,.7); transition:all .2s;}
+button[data-testid="stBaseButton-primary"]:hover {background:#4338CA; transform:translateY(-1px);}
+button[data-testid="stBaseButton-primary"]:disabled {background:#C7CBF5; box-shadow:none; transform:none;}
+.cf-label {font-size:.74rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#64748B; margin:1.1rem 0 .45rem;}
+.cf-file {display:flex; align-items:center; gap:.75rem; border:1px solid #E5E7EB; border-radius:12px; padding:.55rem .8rem; background:#FBFBFC;}
+.cf-file .ic {flex:none; width:30px; height:30px; border-radius:8px; display:grid; place-items:center; background:#EEF0FF; color:#4F46E5;}
+.cf-file .ic.d {background:#E8F6F1; color:#0F766E;}
+.cf-file .nm {font-family:'JetBrains Mono', ui-monospace, Menlo, monospace; font-weight:600; font-size:.88rem; color:#0F172A; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.cf-file .mt {color:#64748B; font-size:.78rem;}
+.cf-file .bd {margin-left:auto; font-size:.68rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; padding:.15rem .5rem; border-radius:999px; background:#EEF0FF; color:#4F46E5;}
+.cf-file .bd.d {background:#E8F6F1; color:#0F766E;}
+.cf-todo {display:grid; gap:.5rem; margin:1.1rem 0 0; color:#64748B; font-size:.9rem;}
+.cf-todo div {display:flex; align-items:center; gap:.55rem;}
+.cf-todo i {width:18px; height:18px; border-radius:50%; border:1.5px solid #CBD0D8; display:grid; place-items:center; font-style:normal; font-size:.7rem; color:#fff;}
+.cf-todo .ok i {background:#4F46E5; border-color:#4F46E5;}
+.cf-todo .ok {color:#0F172A;}
+.cf-foot {text-align:center; color:#94A3B8; font-size:.8rem; margin-top:.9rem;}
 </style>
 """
+
+LOGO = ('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" '
+        'stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6v5H4z M14 13h6v5h-6z M10 8.5h2a2 2 0 0 1 2 2V13"/></svg>')
+IC_CODE = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+           'stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>')
+IC_DOC = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+          'stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/></svg>')
+IC_TXT = ('<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+          'stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h14"/></svg>')
+IC_FLOW = ('<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+           'stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6v5H4zM14 13h6v5h-6zM10 8.5h2a2 2 0 0 1 2 2V13"/></svg>')
+IC_KEY = ('<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+          'stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM8 10h.01M12 10h.01M16 10h.01M8 14h8"/></svg>')
+
+NAV_HTML = ('<div class="cf-nav"><div class="cf-brand"><span class="cf-logo">' + LOGO +
+            '</span>C-Flow Presenter</div><small>Nothing is stored. Your files stay in this session.</small></div>')
+
+HERO_HTML = (
+    '<div class="cf-hero">'
+    '<span class="cf-eyebrow">Made for project demos and viva</span>'
+    '<h1>Present your C project, <span>not your code.</span></h1>'
+    '<p>Add your source files and the data files they read. C-Flow turns them into a clean, '
+    'step-by-step walkthrough that anyone in the room can follow.</p>'
+    '<div class="cf-feats">'
+    '<div class="cf-feat"><span class="ic">' + IC_TXT + '</span><div><b>Plain-English steps</b>'
+    '<span>Every stage explains what happens and why, in words a non-programmer can follow.</span></div></div>'
+    '<div class="cf-feat"><span class="ic">' + IC_FLOW + '</span><div><b>See the data move</b>'
+    '<span>Files, records and functions are drawn as a diagram that changes with each step.</span></div></div>'
+    '<div class="cf-feat"><span class="ic">' + IC_KEY + '</span><div><b>Built for the room</b>'
+    '<span>Use the arrow keys to move between steps. Switch to dark mode for a dim projector.</span></div></div>'
+    '</div>'
+    '<div class="cf-mock"><div class="cf-bar"><i></i><i></i><i></i></div>'
+    '<div class="cf-mp"><span class="on">01 Structs</span><span>02 File I/O</span><span>03 Logic</span><span>04 Output</span></div>'
+    '<div class="cf-mb"><div class="cf-ml"><div class="h"></div><div></div><div class="s"></div><div class="cc"></div></div>'
+    '<div class="cf-mr"><div class="n">data.txt<i></i><i></i></div><div class="a"></div>'
+    '<div class="n on">Record<i></i><i></i></div><div class="a"></div><div class="n">load()<i></i></div></div></div></div>'
+    '</div>'
+)
 
 
 # ---------------------------------------------------------------- state
@@ -69,7 +186,7 @@ def add_widgets(prefix):
     tab_up, tab_paste = st.tabs(["Upload files", "Paste code"])
     with tab_up:
         ups = st.file_uploader(
-            "Drop your .c / .h files and any data files they read (.txt, .csv, .log ...)",
+            "Drop your .c and .h files, plus any data files they read (.txt, .csv, .log)",
             accept_multiple_files=True,
             type=UPLOAD_TYPES,
             key=f"{prefix}_up_{n}",
@@ -79,11 +196,11 @@ def add_widgets(prefix):
                 upsert(u.name, u.getvalue().decode("utf-8", errors="replace"))
             reset_inputs()
     with tab_paste:
-        name = st.text_input("File name", placeholder="main.c  /  rules.txt  /  data.csv",
+        name = st.text_input("File name", placeholder="main.c   or   rules.txt   or   data.csv",
                              key=f"{prefix}_nm_{n}")
-        code = st.text_area("Contents", height=240, key=f"{prefix}_tx_{n}",
+        code = st.text_area("Contents", height=220, key=f"{prefix}_tx_{n}",
                             placeholder="Paste a C source file, or the contents of a data file...")
-        if st.button("Add file", key=f"{prefix}_add_{n}"):
+        if st.button("Add this file", key=f"{prefix}_add_{n}"):
             if name.strip() and code.strip():
                 upsert(name, code)
                 reset_inputs()
@@ -91,12 +208,18 @@ def add_widgets(prefix):
                 st.warning("Give the file a name (for example main.c) and paste its contents.")
 
 
-def file_list(prefix):
+def file_rows(prefix):
     for f in list(st.session_state.files):
-        c1, c2 = st.columns([6, 1])
-        kind = "C code" if f["name"].lower().endswith(CODE_EXT) else "data file"
+        is_code = f["name"].lower().endswith(CODE_EXT)
         lines = len([l for l in f["content"].splitlines() if l.strip()])
-        c1.markdown(f"`{f['name']}`  ·  {kind}  ·  {lines} lines")
+        c1, c2 = st.columns([9, 1], vertical_alignment="center")
+        c1.markdown(
+            '<div class="cf-file"><span class="ic%s">%s</span><div><div class="nm">%s</div>'
+            '<div class="mt">%d lines</div></div><span class="bd%s">%s</span></div>'
+            % ("" if is_code else " d", IC_CODE if is_code else IC_DOC, f["name"], lines,
+               "" if is_code else " d", "C code" if is_code else "Data"),
+            unsafe_allow_html=True,
+        )
         if c2.button("✕", key=f"{prefix}_rm_{f['name']}", help=f"Remove {f['name']}"):
             st.session_state.files = [x for x in st.session_state.files if x["name"] != f["name"]]
             st.rerun()
@@ -104,41 +227,52 @@ def file_list(prefix):
 
 # ---------------------------------------------------------------- screens
 def landing():
-    _, mid, _ = st.columns([1, 2.4, 1])
-    with mid:
-        st.markdown(
-            '<div class="cf-hero"><h1>C-Flow Presenter</h1>'
-            "<p>Add your C project and get a clean, visual walkthrough of how it works: "
-            "structs, file I/O and the flow between functions.</p></div>"
-            '<div class="cf-steps"><span>1 · Add your code</span>'
-            "<span>2 · Add the data files it reads</span><span>3 · Present</span></div>",
-            unsafe_allow_html=True,
-        )
-        add_widgets("land")
-        if st.session_state.files:
-            st.markdown("**Your project**")
-            file_list("land")
-            st.text_input("Project name", key="project")
-            if not has_code():
-                st.info("Add at least one .c or .h file to continue.")
-            if st.button("Present  →", type="primary", disabled=not has_code()):
+    st.markdown(NAV_HTML, unsafe_allow_html=True)
+    left, right = st.columns([1.08, 1], gap="large")
+    with left:
+        st.markdown(HERO_HTML, unsafe_allow_html=True)
+    with right:
+        with st.container(key="addcard"):
+            st.markdown('<div class="cf-ch"><b>Add your project</b>'
+                        '<span>Start with your C files. Add the data files they read if there are any.</span></div>',
+                        unsafe_allow_html=True)
+            add_widgets("land")
+            files = st.session_state.files
+            if files:
+                st.markdown('<div class="cf-label">Your project</div>', unsafe_allow_html=True)
+                file_rows("land")
+            n_data = sum(1 for f in files if not f["name"].lower().endswith(CODE_EXT))
+            st.markdown(
+                '<div class="cf-todo"><div class="%s"><i>%s</i>Add at least one C file (.c or .h)</div>'
+                '<div class="%s"><i>%s</i>Add the data files it reads (optional)</div></div>'
+                % ("ok" if has_code() else "", "✓" if has_code() else "",
+                   "ok" if n_data else "", "✓" if n_data else ""),
+                unsafe_allow_html=True,
+            )
+            if files:
+                st.markdown('<div class="cf-label">Project name</div>', unsafe_allow_html=True)
+                st.text_input("Project name", key="project", label_visibility="collapsed")
+            st.write("")
+            if st.button("Start presenting  →", type="primary", disabled=not has_code(), use_container_width=True):
                 st.session_state.presenting = True
                 st.rerun()
-        else:
-            st.caption("Nothing added yet. Upload files or paste code above to begin.")
+            st.markdown('<div class="cf-foot">You can add, remove or rename files any time while presenting.</div>',
+                        unsafe_allow_html=True)
 
 
 def presentation():
     with st.sidebar:
         st.header("Manage Project Files")
         st.text_input("Project name", key="project")
-        file_list("sb")
+        file_rows("sb")
         add_widgets("sb")
-        height = st.slider("Presentation height (px)", 600, 1400, 860, 20)
+        height = st.slider("Presentation height (px)", 600, 1400, 900, 20)
         if st.button("Start over"):
             st.session_state.files = []
             st.session_state.presenting = False
             st.rerun()
+    st.markdown('<style>.block-container{max-width:100% !important; padding:.6rem .9rem .4rem !important;}</style>',
+                unsafe_allow_html=True)
     data = {
         "files": st.session_state.files,
         "project": (st.session_state.project or "").strip() or "C project",
@@ -244,13 +378,13 @@ svg{display:block;flex:none}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* summary card */
-.sum{padding:26px 28px 24px}
+.sum{padding:22px 26px 20px}
 .sum-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 .hint{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
-.sum h1{font-size:28px;line-height:1.15;letter-spacing:-.022em;margin:8px 0 20px;font-weight:600;text-wrap:balance}
+.sum h1{font-size:26px;line-height:1.15;letter-spacing:-.022em;margin:8px 0 16px;font-weight:600;text-wrap:balance}
 .lbl{font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
-.editable{font-size:16px;line-height:1.65;color:var(--fg2);margin:0 0 18px;padding:4px 8px;margin-left:-8px;margin-right:-8px;border-radius:8px;outline:none;transition:background .15s,box-shadow .15s;white-space:pre-wrap}
+.editable{font-size:15px;line-height:1.6;color:var(--fg2);margin:0 0 14px;padding:4px 8px;margin-left:-8px;margin-right:-8px;border-radius:8px;outline:none;transition:background .15s,box-shadow .15s;white-space:pre-wrap}
 .editable:hover{background:var(--soft)}
 .editable:focus{background:var(--accent-soft);box-shadow:0 0 0 1.5px var(--accent-line)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -292,6 +426,16 @@ svg{display:block;flex:none}
 .pv.tight{padding:3px 12px}
 @media (max-width:560px){.io{grid-template-columns:1fr}}
 
+.iostrip{display:flex;flex-direction:column;gap:8px;margin:0 0 20px;padding:12px 14px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.ior{display:flex;gap:12px;align-items:flex-start}
+.iol{flex:none;width:72px;padding-top:5px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ioc{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.iochip{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 8px;font-size:12.5px;color:var(--fg)}
+.iochip svg{color:var(--accent)}
+.iochip em{font-style:normal;font-family:var(--font-mono);font-size:11px;color:var(--muted);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iomore,.ionone{font-size:12px;color:var(--muted);padding:4px 2px}
+.left>.card{flex:none}
+.nh.solo .ntag{display:none}
 /* canvas */
 .panel{position:relative;height:100%;min-height:520px;border-radius:16px;border:1px solid var(--line);background-color:var(--card);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:22px 22px;box-shadow:var(--shadow);display:flex;overflow:auto}
 .panel-in{margin:auto;padding:20px}
@@ -312,7 +456,7 @@ svg{display:block;flex:none}
 .more{height:26px;line-height:22px;padding:0 12px;font-size:11.5px;color:var(--muted)}
 .node.missing{border-style:dashed}
 .srow{display:flex;align-items:center;gap:8px;height:24px;padding:0 12px;font-family:var(--font-mono);font-size:12.5px}
-.srow .t{color:var(--c-ty);min-width:46px}.srow .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow .b{color:var(--muted);font-size:11px}
+.srow .t{color:var(--c-ty);min-width:38px}.srow .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow .b{color:var(--muted);font-size:11px}
 .proc{display:flex;flex-direction:column;justify-content:center;padding:0 14px;border-radius:18px}
 .proc .l1{display:flex;align-items:center;gap:8px}
 .proc .sub{font-size:12px;color:var(--muted);margin-left:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -487,7 +631,7 @@ function analyze(files){
     if(/\bperror\s*\(/.test(f.cl))outs.add('perror');
     [...f.nc.matchAll(/\b(fprintf|fputs|fputc)\s*\(\s*(?:stdout|stderr)\b/g)].forEach(x=>outs.add(x[1]));
     ['scanf','gets','getchar','scanf_s','gets_s'].forEach(n=>{if(new RegExp('\\b'+n+'\\s*\\(').test(f.cl))ins.add(n);});
-    if(/\bfgets\s*\([^;]*\bstdin\b/.test(f.nc))ins.add('fgets');
+    if(/\bfgets\s*\((?:[^()]|\([^()]*\))*,\s*stdin\s*\)/.test(f.nc))ins.add('fgets');
     if(/\bfscanf\s*\(\s*stdin\b/.test(f.nc))ins.add('fscanf');
     if(/\bf?getc\s*\(\s*stdin\b/.test(f.nc))ins.add('getc');
     f.stdoutOps=[...outs];f.stdinOps=[...ins];
@@ -537,7 +681,7 @@ function analyze(files){
     if(free.length===1)funcs.forEach(f=>{f.reads=f.reads.map(n=>n===PH?free[0].name:n);f.writes=f.writes.map(n=>n===PH?free[0].name:n);});
   }
   const fm={};
-  const touch=(lit,role)=>{const key=baseName(lit);let x=fm[key];if(!x){const pv=data.find(d=>baseName(d.name)===key);x=fm[key]={key,name:pv?pv.name:String(lit).split(/[\\/]/).pop(),provided:!!pv,content:pv?pv.content:'',reads:false,writes:false};}if(role==='r')x.reads=true;else x.writes=true;};
+  const touch=(lit,role)=>{if(lit==='(user-chosen file)')return;const key=baseName(lit);let x=fm[key];if(!x){const pv=data.find(d=>baseName(d.name)===key);x=fm[key]={key,name:pv?pv.name:String(lit).split(/[\\/]/).pop(),provided:!!pv,content:pv?pv.content:'',reads:false,writes:false};}if(role==='r')x.reads=true;else x.writes=true;};
   funcs.forEach(f=>{f.reads.forEach(l=>touch(l,'r'));f.writes.forEach(l=>touch(l,'w'));});
   data.forEach(d=>{const k=baseName(d.name);if(!fm[k])fm[k]={key:k,name:d.name,provided:true,content:d.content,reads:false,writes:false,unused:true};});
   const fileNodes=Object.values(fm).map(x=>{
@@ -606,18 +750,21 @@ function buildRows(model,units,fullUnits,markKeys,cap=CAP){
   const lo=Math.min(...units.map(u=>u.start)),hi=Math.max(...units.map(u=>u.end));
   return {compact,full,fileLabel:files.join(', '),range:files.length===1?'Lines '+lo+'–'+hi:''};
 }
+function plainName(n){return n.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_+/g,' ').trim().toLowerCase();}
 function describeFn(f){
   const t=f.cl,o=[];
-  if(/\b(tolower|toupper)\s*\(/.test(t))o.push('normalises letter case');
-  if(/\bstrtok\s*\(/.test(t))o.push('splits text into words');
-  if(/\b(strstr|strchr)\s*\(/.test(t))o.push('searches the text for known patterns');
-  if(/\b(strcmp|strncmp|strcasecmp)\s*\(/.test(t))o.push('compares strings');
-  if(/\bqsort\s*\(/.test(t))o.push('sorts records');
-  if(/\+=/.test(t)&&o.length<2)o.push('adds up weights');
-  if(f.stdoutOps.length&&o.length<2)o.push('prints output to the console');
+  if(/\b(tolower|toupper)\s*\(/.test(t))o.push('makes the text lowercase so capital letters do not matter');
+  if(/\bstrtok\s*\(/.test(t))o.push('splits text into separate words');
+  if(/\b(strstr|strchr)\s*\(/.test(t))o.push('looks for known words or patterns in the text');
+  if(/\b(strcmp|strncmp|strcasecmp)\s*\(/.test(t))o.push('compares pieces of text');
+  if(/\bqsort\s*\(/.test(t))o.push('sorts the records');
+  if(/\b(malloc|calloc|realloc)\s*\(/.test(t))o.push('reserves memory for new data');
+  if(/\bfree\s*\(/.test(t))o.push('gives memory back when it is finished');
+  if(/\+=/.test(t)&&o.length<2)o.push('adds things up');
+  if(f.stdinOps.length&&o.length<2)o.push('asks the user to type something');
+  if(f.stdoutOps.length&&o.length<2)o.push('shows something on screen');
   if(o.length)return o.slice(0,2).join(' and ');
-  const words=f.name.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_+/g,' ').trim().toLowerCase();
-  return f.structs.length?'works with '+joinList(f.structs.map(s=>s.name))+' data ('+words+')':'implements '+words;
+  return 'handles the "'+plainName(f.name)+'" step';
 }
 const top=(fs,n)=>fs.length<=n?fs:fs.slice().sort((a,b)=>(b.end-b.start)-(a.end-a.start)).slice(0,n).sort((a,b)=>a.start-b.start);
 const lc=(model,key)=>{const f=model.fileNodes.find(x=>x.key===key);return f&&f.provided?countLines(f.content):null;};
@@ -625,12 +772,12 @@ const lc=(model,key)=>{const f=model.fileNodes.find(x=>x.key===key);return f&&f.
 
 function ioPhrases(f){
   const p=[];
-  if(f.stdinOps.length)p.push('reads input from the keyboard with '+joinList(f.stdinOps));
-  if(f.args)p.push('reads command-line arguments');
-  if(f.stdoutOps.length)p.push('prints '+(f.prints.length?joinList(f.prints.map(s=>'"'+s+'"'))+' ':'')+'to the console');
+  if(f.stdinOps.length)p.push('asks the user to type something');
+  if(f.args)p.push('reads options given when the program is launched');
+  if(f.stdoutOps.length)p.push('shows '+(f.prints.length?joinList(f.prints.map(s=>'"'+s+'"'))+' ':'messages ')+'on screen');
   return p;
 }
-const consoleSent=fs=>fs.filter(f=>f.stdinOps.length||f.args).slice(0,2).map(f=>' '+f.name+'() also '+joinList(ioPhrases(f).filter(x=>!/^prints/.test(x)))+'.').join('');
+const consoleSent=fs=>fs.filter(f=>f.stdinOps.length||f.args).slice(0,2).map(f=>' '+f.name+'() also '+joinList(ioPhrases(f).filter(x=>!/on screen$/.test(x)))+'.').join('');
 function ioOf(model,fs,ex){
   const inputs=[],outputs=[];
   const nm=l=>{const k=baseName(l);const x=model.fileNodes.find(y=>y.key===k);return x?x.name:String(l).split(/[\\/]/).pop();};
@@ -639,8 +786,8 @@ function ioOf(model,fs,ex){
   if(fs.some(f=>f.args))inputs.push({t:'args',n:'Command-line arguments',d:'argc · argv'});
   const seenR=new Set(),seenW=new Set();
   fs.forEach(f=>{
-    f.reads.forEach(r=>{const n=nm(r);if(seenR.has(n))return;seenR.add(n);inputs.push({t:'file',n,d:f.ops.filter(o=>/^(fgets|fscanf|fread|fgetc|getline)$/.test(o)).join(' · ')||'read'});});
-    f.writes.forEach(r=>{const n=nm(r);if(seenW.has(n))return;seenW.add(n);outputs.push({t:'file',n,d:f.ops.filter(o=>/^(fprintf|fputs|fwrite|fputc)$/.test(o)).join(' · ')||'write'});});
+    f.reads.forEach(r=>{if(r==='(user-chosen file)')return;const n=nm(r);if(seenR.has(n))return;seenR.add(n);inputs.push({t:'file',n,d:f.ops.filter(o=>/^(fgets|fscanf|fread|fgetc|getline)$/.test(o)).join(' · ')||'read'});});
+    f.writes.forEach(r=>{if(r==='(user-chosen file)')return;const n=nm(r);if(seenW.has(n))return;seenW.add(n);outputs.push({t:'file',n,d:f.ops.filter(o=>/^(fprintf|fputs|fwrite|fputc)$/.test(o)).join(' · ')||'write'});});
   });
   if(ex.params){const ps=[...new Set(fs.filter(f=>f.name!=='main').flatMap(f=>f.params))];if(ps.length)inputs.push({t:'param',n:'Parameters',d:ps.slice(0,4).join(', ')+(ps.length>4?' +'+(ps.length-4)+' more':'')});}
   const co=[...new Set(fs.flatMap(f=>f.stdoutOps))];
@@ -655,6 +802,10 @@ function buildStages(model,project){
   const K=k=>funcs.filter(f=>f.kind===k);
   const mk=o=>out.push({funcNames:[],structNames:[],chips:[],keyLines:false,...o});
   const unitsOf=fs=>fs.map(f=>({file:f.file,start:f.start,end:f.end}));
+  const fname=k=>{const x=model.fileNodes.find(y=>y.key===k);return x?x.name:(k==='(user-chosen file)'?'a file chosen at runtime':k);};
+  const nmOf=l=>[...new Set(l.map(baseName))].map(fname);
+  const nullCheck=f=>{const m=/(\w+)\s*=\s*fopen\s*\(/.exec(f.nc);return !!m&&new RegExp('\\b'+m[1]+'\\s*==\\s*NULL|!\\s*'+m[1]+'\\b').test(f.nc);};
+  const fc=s=>s.fields.length+(s.fields.length===1?' field':' fields');
   if(structs.length){
     const units=structs.map(s=>({file:s.file,start:s.start,end:s.end,struct:true}));
     const full=[...new Set(units.map(u=>u.file))].map(file=>{
@@ -663,24 +814,26 @@ function buildStages(model,project){
       return {file,start:st,end:Math.max(...us.map(u=>u.end))};
     });
     const names=structs.map(s=>s.name);
+    const ex=structs[0].fields.filter(x=>x.name).slice(0,2).map(x=>x.name);
     const uc=structs.map(s=>funcs.filter(f=>f.structs.includes(s)).length);const show=new Set(structs.map((s,i)=>i).sort((a,b)=>uc[b]-uc[a]).slice(0,4));
     mk({kind:'blueprint',pill:'Structs',title:'Data Blueprints',structNames:names,
       chips:names.map(n=>({t:'struct',n})),snippet:buildRows(model,units.filter((u,i)=>show.has(i)),full,false,8),
-      what:project+' starts by declaring '+structs.length+' data blueprint'+(structs.length>1?'s':'')+': '+joinList(structs.map(s=>s.name+' ('+s.fields.length+' field'+(s.fields.length===1?'':'s')+')'))+'. Each one bundles related values into a single record that the rest of the program passes around.',
-      why:'Deciding the shape of the data first means every later function agrees on what '+joinList(structs.map(s=>'a '+s.name))+' looks like, and the file formats and memory layout stay in step.'});
+      what:project+' starts by deciding what information it needs to remember. It sets up '+structs.length+' kind'+(structs.length>1?'s':'')+' of record: '+joinList(structs.map(s=>s.name+' ('+fc(s)+')'))+'. Think of each one as a blank form with labelled boxes'+(ex.length?', for example a '+structs[0].name+' has boxes called "'+ex.join('" and "')+'"':'')+'.',
+      why:'Everything else in the program fills in or reads these forms, so it helps to see them first. Once you know what '+joinList(structs.slice(0,2).map(s=>'a '+s.name))+(structs.length>1?' hold':' holds')+', the rest is easy to follow.'});
   }
   const loads=K('load');
   if(loads.length){
+    const seenC=new Set();
     const sents=loads.map(f=>{
-      const fn=[...new Set(f.reads.map(baseName))];const nm=fn.map(k=>{const x=model.fileNodes.find(y=>y.key===k);return x?x.name:k;});
-      const how=f.ops.includes('fgets')&&f.ops.includes('fscanf')?'line by line with fgets and fscanf':f.ops.includes('fgets')?'one line at a time with fgets':f.ops.includes('fscanf')?'directly with fscanf':'from the stream';
-      const counts=fn.map(k=>lc(model,k)).filter(x=>x!=null);
-      return f.name+'() opens '+(nm.length?joinList(nm):'a file')+' in read mode and pulls out records '+how+(f.loadStructs.length?', filling an array of '+joinList(f.loadStructs.map(s=>s.name))+' records':'')+'.'+(counts.length?' The file currently holds '+counts[0]+' lines.':'');
+      const nm=nmOf(f.reads);
+      const how=f.ops.includes('fgets')?'one line at a time':f.ops.includes('fscanf')?'piece by piece':f.ops.includes('fread')?'in chunks':'bit by bit';
+      const counts=[...new Set(f.reads.map(baseName))].filter(k=>!seenC.has(k)).map(k=>{seenC.add(k);return lc(model,k);}).filter(x=>x!=null);
+      return f.name+'() opens '+(nm.length?joinList(nm):'a file')+' and reads it '+how+'.'+(f.loadStructs.length&&/load|read|parse|import|init|fill|get/i.test(f.name)?' Each piece is stored as a '+joinList(f.loadStructs.map(s=>s.name))+' in memory, so the rest of the program can use it quickly.':'')+(nullCheck(f)?' If the file is missing, the program says so and stops instead of crashing.':'')+(counts.length?' Right now the file has '+counts[0]+' lines.':'');
     });
-    const chips=[];loads.forEach(f=>{[...new Set(f.reads.map(baseName))].forEach(k=>{const x=model.fileNodes.find(y=>y.key===k);chips.push({t:'file',n:x?x.name:k});});f.loadStructs.forEach(s=>chips.push({t:'struct',n:s.name}));});
+    const chips=[];loads.forEach(f=>{[...new Set(f.reads.map(baseName))].forEach(k=>{const x=model.fileNodes.find(y=>y.key===k);chips.push({t:'file',n:fname(k)});});f.loadStructs.forEach(s=>chips.push({t:'struct',n:s.name}));});
     mk({kind:'load',pill:'File I/O',title:'Loading External Files',funcNames:loads.map(f=>f.name),structNames:[...new Set(loads.flatMap(f=>f.loadStructs.map(s=>s.name)))],chips,keyLines:true,
       snippet:buildRows(model,unitsOf(top(loads,3)),unitsOf(top(loads,3)),true),what:sents.join(' ')+consoleSent(loads),
-      why:'Keeping rules and data in plain files means they can change without recompiling. The loader turns raw text into structured records, and stops early when a file is missing.'});
+      why:'Keeping rules and data in separate files means you can change them without touching the code. This step turns the raw text in those files into organised records the program can work with.'});
   }
   const an=K('analyze'),anT=top(an,4);
   if(an.length){
@@ -688,53 +841,54 @@ function buildStages(model,project){
     mk({kind:'analyze',pill:pat?'Analysis':'Logic',title:pat?'Pattern & Token Analysis':'Core Processing Logic',funcNames:an.map(f=>f.name),
     structNames:[...new Set(an.flatMap(f=>f.structs.map(s=>s.name)))],chips:an.map(f=>({t:'fn',n:f.name+'()'})),
     snippet:buildRows(model,unitsOf(anT),unitsOf(anT),true),
-    what:'The working functions do the real processing: '+joinList(anT.map(f=>f.name+'() '+describeFn(f)))+(an.length>anT.length?', plus '+(an.length-anT.length)+' more helper'+(an.length-anT.length===1?'':'s'):'')+'.'+consoleSent(anT),
-    why:'Small single-purpose functions are easy to test and easy to explain, and the rest of the program can reuse them without caring how they work inside.'});
+    what:'Now the program gets to work on the data. '+joinList(anT.map(f=>f.name+'() '+describeFn(f)))+(an.length>anT.length?', and '+(an.length-anT.length)+' more small helper'+(an.length-anT.length===1?'':'s')+' do similar jobs':'')+'.'+consoleSent(anT),
+    why:'Each helper does just one job, so each one is easy to explain, test and reuse.'});
   }
   const sc=K('score');
   if(sc.length){
     const sents=sc.slice(0,2).map(f=>{
       const th=[...new Set([...f.cl.matchAll(/(?:score|total|risk|points|rating)\w*\s*(>=|<=|>|<)\s*(\d+)/g)].map(m=>m[2]))].sort((a,b)=>b-a);
       const rs=structs.find(s=>new RegExp('\\b'+s.name+'\\b').test(f.ret));
-      return f.name+'() is the decision point. '+(f.calls.length?'It calls '+joinList(f.calls.map(c=>c+'()'))+' to gather evidence, then ':'It ')+(th.length?'compares the total against cut-offs ('+th.join(', ')+') to choose a label':'combines the evidence into a score')+(rs?' and returns a '+rs.name+'.':'.');
+      const labels=[...new Set([...f.nc.matchAll(/"([A-Z][A-Z_ ]{2,14})"/g)].map(m=>m[1]))].slice(0,4);
+      return f.name+'() makes the final call. '+(f.calls.length?'It first asks '+joinList(f.calls.map(c=>c+'()'))+' for evidence, then ':'It ')+(th.length?'turns the total into a label using cut-off scores ('+th.join(' and ')+')'+(labels.length?', such as '+joinList(labels):''):'adds the evidence up into a single score')+(rs?'. The answer is handed back as a '+rs.name+'.':'.');
     });
     mk({kind:'score',pill:'Scoring',title:sc.some(f=>/risk/i.test(f.name))?'Risk Scoring Engine':'Scoring & Decisions',funcNames:sc.map(f=>f.name),structNames:[...new Set(sc.flatMap(f=>f.structs.map(s=>s.name)))],
       chips:sc.map(f=>({t:'fn',n:f.name+'()'})),snippet:buildRows(model,unitsOf(top(sc,3)),unitsOf(top(sc,3)),true),what:sents.join(' ')+consoleSent(sc),
-      why:'Turning many weak signals into one score makes the result explainable: you can point at exactly what contributed, instead of presenting a black box.'});
+      why:'Many small clues are combined into one score. That makes every result explainable: you can always point to what pushed the score up or down.'});
   }
   const sv=K('save');
   if(sv.length){
     const sents=sv.map(f=>{
-      const fn=[...new Set(f.writes.map(baseName))].map(k=>{const x=model.fileNodes.find(y=>y.key===k);return x?x.name:k;});
+      const nm=nmOf(f.writes);
       const app=/a/.test(f.mode||''),ws=/w/.test(f.mode||'');
       const c=f.writes.length?lc(model,baseName(f.writes[0])):null;
-      return f.name+'() opens '+(fn.length?joinList(fn):'a file')+(app?' in append mode (earlier history is kept)':ws?' in write mode, replacing the previous contents':'')+' and writes one formatted line per result with '+(f.ops.find(o=>/fprintf|fputs|fwrite/.test(o))||'file output')+', then closes it.'+(c!=null&&app?' It already holds '+c+' entries from earlier runs.':'');
+      return f.name+'() saves its results to '+(nm.length?joinList(nm):'a file')+'. '+(app?'It adds a new line at the end each time, so older entries are never lost.':ws?'It starts the file fresh each time, replacing what was there before.':'')+' When it is done it closes the file.'+(c!=null&&app?' The file already has '+c+' lines from earlier runs.':'');
     });
-    const chips=[];sv.forEach(f=>{chips.push({t:'fn',n:f.name+'()'});[...new Set(f.writes.map(baseName))].forEach(k=>{const x=model.fileNodes.find(y=>y.key===k);chips.push({t:'file',n:x?x.name:k});});});
+    const chips=[];sv.forEach(f=>{chips.push({t:'fn',n:f.name+'()'});[...new Set(f.writes.map(baseName))].forEach(k=>{const x=model.fileNodes.find(y=>y.key===k);chips.push({t:'file',n:fname(k)});});});
     const logish=sv.some(f=>f.writes.some(w=>/log|history|audit/i.test(w)));
     mk({kind:'save',pill:logish?'Logging':'Output',title:logish?'Saving Audit Logs':'Saving Results to Files',funcNames:sv.map(f=>f.name),structNames:[...new Set(sv.flatMap(f=>f.structs.map(s=>s.name)))],chips,keyLines:true,
       snippet:buildRows(model,unitsOf(top(sv,3)),unitsOf(top(sv,3)),true),what:sents.join(' ')+consoleSent(sv),
-      why:logish?'An audit log is a permanent record of every decision. It helps with debugging and accountability, and shows evaluators that behaviour can be reviewed after the fact.':'Writing results to disk means they outlive the program run, and gives you a file that others can open and check.'});
+      why:logish?'A saved history lets you check later what the program decided and when. That is useful for fixing problems and for showing your work.':'Saving to a file keeps the results after the program ends, so anyone can open the file and check them.'});
   }
   const mn=K('main');
   if(mn.length){
     const f=mn[0];
     const mrd=[...new Set(f.reads.map(baseName))],mwr=[...new Set(f.writes.map(baseName))];
     const phr=ioPhrases(f);
-    const own=(mrd.length?' It reads '+joinList(mrd)+' directly.':'')+(mwr.length?' It writes '+joinList(mwr)+' directly.':'');
-    const base=f.calls.length?'main() is the conductor: it runs '+joinList(f.calls.map(c=>c+'()'))+' in order, connecting the stages you have just seen.':'main() is the entry point of the program.';
+    const own=(mrd.length?' It also reads '+joinList(mrd.map(fname))+' directly.':'')+(mwr.length?' It also writes to '+joinList(mwr.map(fname))+' directly.':'');
+    const base=f.calls.length?'main() is where the program starts. It runs the steps in this order: '+joinList(f.calls.map(c=>c+'()'))+'.':'main() is where the program starts.';
     const iot=phr.length?' It '+joinList(phr)+'.':'';
-    const ret=f.retLit!=null?' It ends by returning '+f.retLit+(f.retLit==='0'?', which tells the operating system the run succeeded.':'.'):'';
+    const ret=f.retLit!=null?' When it finishes it returns '+f.retLit+(f.retLit==='0'?', the standard way of saying "everything went fine".':'.'):'';
     mk({kind:'main',pill:'main()',title:f.calls.length?'Putting It All Together':'Program Entry Point',funcNames:['main'],chips:f.calls.map(c=>({t:'fn',n:c+'()'})),
       snippet:buildRows(model,unitsOf(mn),unitsOf(mn),true),
       what:base+iot+own+ret,
-      why:f.calls.length?'Seen end to end, you can follow how data enters the program, how it is processed, and where the results leave it.':'Every C program starts at main(), so this is where input is read and output is produced.'});
+      why:f.calls.length?'This is the whole story in one view: where data comes in, what happens to it, and where the results end up.':'Every C program begins at main(), so this is the starting point of the whole program.'});
   }
   out.forEach((s,i)=>{
     s.num=String(i+1).padStart(2,'0');s.id=s.kind;s.userTypes=structs.map(x=>x.name);
     const whole=s.kind==='blueprint'||s.kind==='main';
     const fs=whole?funcs:funcs.filter(f=>s.funcNames.includes(f.name));
-    s.io=ioOf(model,fs,whole?{exit:true}:{params:s.kind!=='load',ret:true});
+    s.io=s.kind==='blueprint'?null:ioOf(model,fs,whole?{exit:true}:{params:s.kind!=='load',ret:true});
     s.ioScope=whole?'whole program':'this stage';
   });
   return out;
@@ -751,6 +905,7 @@ function nodeH(n,compact,dense){
   return compact?44:52;
 }
 function layoutGraph(ns,raw,quiet){
+  const cw=quiet?158:188,gp=quiet?54:72;
   const dense=ns.filter(n=>n.type==='proc').length>8,VG=quiet||dense?14:22;
   const nodes=ns.map(n=>({...n,compact:quiet}));
   nodes.forEach(n=>{n.h=nodeH(n,quiet,dense);});
@@ -758,8 +913,9 @@ function layoutGraph(ns,raw,quiet){
   const cols=used.map(c=>nodes.filter(n=>n.col===c));
   const colH=cols.map(c=>c.reduce((a,n)=>a+n.h,0)+VG*(c.length-1));
   const maxH=Math.max(0,...colH);
-  cols.forEach((c,ci)=>{let y=TOP+(maxH-colH[ci])/2;c.forEach(n=>{n.x=ci*(COLW+GAP);n.y=y;n.w=COLW;y+=n.h+VG;});});
-  const W=Math.max(1,used.length*COLW+(used.length-1)*GAP),H=TOP+maxH+14;
+  cols.forEach((c,ci)=>{let y=TOP+(maxH-colH[ci])/2;c.forEach(n=>{n.x=ci*(cw+gp);n.y=y;n.w=cw;y+=n.h+VG;});});
+  const hasCall=raw.some(e=>e.type==='call');
+  const W=Math.max(1,used.length*cw+(used.length-1)*gp)+(hasCall?60:0),H=TOP+maxH+14;
   const byId={};nodes.forEach(n=>{byId[n.id]=n;});
   const es=raw.filter(e=>byId[e.from]&&byId[e.to]);
   const info=es.map(e=>{const a=byId[e.from],b=byId[e.to];let sa='r',sb='l';
@@ -780,7 +936,7 @@ function layoutGraph(ns,raw,quiet){
     return {...it.e,d,mx,my};
   });
   const labels={0:'Inputs',1:'Structs',2:'Functions',3:'Outputs'};
-  return {W,H,nodes,edges,quiet,colLabels:used.map((c,i)=>({x:i*(COLW+GAP),t:labels[c]})),empty:nodes.length===0};
+  return {W,H,nodes,edges,quiet,colLabels:used.map((c,i)=>({x:i*(cw+gp),t:labels[c]})),empty:nodes.length===0};
 }
 function activeSet(raw,s){
   const nodes=new Set(),edges=new Set();
@@ -899,11 +1055,13 @@ function Editable({value,onCommit}){
     onBlur:e=>onCommit(e.currentTarget.innerText.trim()),
     onKeyDown:e=>{if(e.key==='Escape')e.currentTarget.blur();}},init.current);
 }
-function ioCol(title,items,scope){
-  const ic={kbd:'kbd',args:'args',file:'doc',console:'console',ret:'ret',param:'args'};
-  return h('div',null,
-    h('div',{className:'lbl'},title,scope?h('span',{className:'sc'},' · '+scope):null),
-    items.length?items.map((c,i)=>h('div',{key:i,className:'ioi'},h(Icon,{name:ic[c.t]||'doc',size:15}),h('span',null,c.n,c.d?h('small',null,c.d):null))):h('div',{className:'none'},'None'));
+function IoStrip({io}){
+  const icon={kbd:'kbd',args:'args',file:'doc',console:'console',ret:'ret',param:'args'};
+  const label=c=>c.t==='param'?'Passed in':c.t==='ret'?(c.n==='Exit code'?'Exit code':'Returns'):c.t==='console'?'Screen':c.t==='kbd'?'Keyboard':c.t==='args'?'Launch options':c.n;
+  const sub=c=>c.t==='param'||c.t==='ret'?String(c.d||''):c.t==='console'?(String(c.d||'').match(/"[^"]*"/g)||[]).slice(0,1).join(''):'';
+  const row=(t,items)=>h('div',{className:'ior'},h('span',{className:'iol'},t),
+    h('div',{className:'ioc'},items.length?items.slice(0,5).map((c,i)=>h('span',{key:i,className:'iochip',title:c.d||''},h(Icon,{name:icon[c.t]||'doc',size:13}),label(c),sub(c)?h('em',null,sub(c)):null)).concat(items.length>5?[h('span',{key:'m',className:'iomore'},'+'+(items.length-5)+' more')]:[]):h('span',{className:'ionone'},'Nothing')));
+  return h('div',{className:'iostrip'},row('Takes in',io.inputs),row('Gives out',io.outputs));
 }
 function SummaryCard({stage,edit,ver,onEdit,onReset}){
   const what=(edit&&edit.what)||stage.what,why=(edit&&edit.why)||stage.why;
@@ -913,10 +1071,10 @@ function SummaryCard({stage,edit,ver,onEdit,onReset}){
       h('span',{className:'eyebrow'},'Stage '+stage.num+' · '+stage.pill),
       edit&&(edit.what||edit.why)?h('button',{className:'reset',onClick:onReset},'Reset text'):h('span',{className:'hint'},h(Icon,{name:'pencil',size:13}),'Click text to edit')),
     h('h1',null,stage.title),
-    stage.io&&h('div',{className:'io'},ioCol('Input',stage.io.inputs,stage.ioScope),ioCol('Output',stage.io.outputs,stage.ioScope)),
-    h('div',{className:'lbl'},'What happens'),
+    stage.io&&h(IoStrip,{io:stage.io}),
+    h('div',{className:'lbl'},"What's going on"),
     h(Editable,{key:stage.id+'w'+ver,value:what,onCommit:t=>onEdit('what',t,stage.what)}),
-    h('div',{className:'lbl'},'Why it matters'),
+    h('div',{className:'lbl'},"Why it's done this way"),
     h(Editable,{key:stage.id+'y'+ver,value:why,onCommit:t=>onEdit('why',t,stage.why)}),
     chips.length>0&&h('div',{className:'chips'},chips.map((c,i)=>h('span',{key:i,className:'chip'},h(Icon,{name:c.t==='file'?'doc':c.t==='struct'?'table':'flow',size:13}),c.n)),extra>0&&h('span',{className:'hint'},'+'+extra+' more')));
 }
@@ -963,7 +1121,7 @@ function Canvas({graph,stage}){
             h('div',{className:'nh'+(n.compact?' solo':'')},h(Icon,{name:d.icon,size:16}),h('span',{className:'nname'},d.title),h('span',{className:'ntag'},d.tag)),
             n.compact?null:h('div',{className:'pv tight'},h('div',{className:'prow'},d.sub||'')));
           if(n.type==='struct')return h('div',{key:n.id,className:cn,style:st},
-            h('div',{className:'nh'+(n.compact?' solo':'')},h(Icon,{name:'table',size:16}),h('span',{className:'nname'},d.name),h('span',{className:'ntag'},d.size!=null?'struct · '+d.size+' B':'struct')),
+            h('div',{className:'nh'+(n.compact?' solo':'')},h(Icon,{name:'table',size:16}),h('span',{className:'nname'},d.name),h('span',{className:'ntag'},d.size!=null?d.size+' B':'')),
             n.compact?null:h('div',{style:{paddingTop:6}},d.fields.slice(0,8).map((f,i)=>h('div',{key:i,className:'srow'},h('span',{className:'t'},f.name?f.type:''),h('span',{className:'n'},f.name?f.name+f.dims:f.type),h('span',{className:'b'},f.bytes!=null?f.bytes+' B':''))),d.fields.length>8&&h('div',{className:'srow'},h('span',{className:'n',style:{color:'var(--muted)'}},'+'+(d.fields.length-8)+' more fields'))));
           if(n.type==='more')return h('div',{key:n.id,className:cn+' proc',style:{...st,borderStyle:'dashed'}},
             h('div',{className:'l1'},h(Icon,{name:'flow',size:16}),h('span',{className:'nname'},d.label)),n.compact?null:h('div',{className:'sub'},d.sub));
