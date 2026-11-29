@@ -266,7 +266,7 @@ def presentation():
         st.text_input("Project name", key="project")
         file_rows("sb")
         add_widgets("sb")
-        height = st.slider("Presentation height (px)", 600, 1400, 900, 20)
+        height = st.slider("Presentation height (px)", 600, 1600, 1000, 20)
         if st.button("Start over"):
             st.session_state.files = []
             st.session_state.presenting = False
@@ -367,14 +367,9 @@ svg{display:block;flex:none}
 .ghost:hover{background:var(--accent-soft)}
 
 /* stage layout */
-.stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.stage{flex:1;width:100%;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px;padding-block:24px 40px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 .left{display:flex;flex-direction:column;gap:16px;min-width:0;animation:rise .5s cubic-bezier(.2,.8,.2,1)}
 .right{min-width:0;min-height:0}
-@media (min-width:1001px){
-  .app{height:100%}
-  .stage{display:grid;grid-template-columns:42fr 58fr;gap:24px;padding-block:24px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
-  .left{overflow-y:auto;min-height:0;padding:2px 4px 2px 2px}
-}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* summary card */
@@ -384,7 +379,7 @@ svg{display:block;flex:none}
 .hint{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
 .sum h1{font-size:26px;line-height:1.15;letter-spacing:-.022em;margin:8px 0 16px;font-weight:600;text-wrap:balance}
 .lbl{font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
-.editable{font-size:15px;line-height:1.6;color:var(--fg2);margin:0 0 14px;padding:4px 8px;margin-left:-8px;margin-right:-8px;border-radius:8px;outline:none;transition:background .15s,box-shadow .15s;white-space:pre-wrap}
+.editable{max-width:75ch;font-size:15.5px;line-height:1.65;color:var(--fg2);margin:0 0 14px;padding:4px 8px;margin-left:-8px;margin-right:-8px;border-radius:8px;outline:none;transition:background .15s,box-shadow .15s;white-space:pre-wrap}
 .editable:hover{background:var(--soft)}
 .editable:focus{background:var(--accent-soft);box-shadow:0 0 0 1.5px var(--accent-line)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -400,7 +395,7 @@ svg{display:block;flex:none}
 .range{font-size:12px;color:var(--muted)}
 .grow{flex:1}
 .code-b{padding:14px 0;overflow-x:auto;font-family:var(--font-mono);font-size:13.5px;line-height:1.75}
-.code-b.scroll{max-height:52vh;overflow-y:auto}
+.code-b.scroll{max-height:60vh;overflow-y:auto}
 .cl{display:flex;min-width:max-content;padding-right:20px;transition:opacity .2s}
 .cl.dim{opacity:.5}
 .cl.key{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
@@ -437,8 +432,8 @@ svg{display:block;flex:none}
 .left>.card{flex:none}
 .nh.solo .ntag{display:none}
 /* canvas */
-.panel{position:relative;height:100%;min-height:520px;border-radius:16px;border:1px solid var(--line);background-color:var(--card);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:22px 22px;box-shadow:var(--shadow);display:flex;overflow:auto}
-.panel-in{margin:auto;padding:20px}
+.panel{position:relative;border-radius:16px;border:1px solid var(--line);background-color:var(--card);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:22px 22px;box-shadow:var(--shadow);display:flex;overflow:auto}
+.panel-in{margin:auto;padding:44px 20px 20px}
 .badge{position:absolute;top:14px;left:16px;z-index:3;display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;color:var(--fg2);box-shadow:var(--shadow)}
 .badge b{color:var(--accent);font-family:var(--font-mono);font-weight:600}
 .keys{position:absolute;bottom:12px;right:16px;font-size:11.5px;color:var(--muted);z-index:3}
@@ -638,8 +633,8 @@ function analyze(files){
     f.args=f.name==='main'&&/\b(argv|argc)\b/.test(f.body);
     f.prints=[];
     [...f.nc.matchAll(/\b(?:printf|puts)\s*\(\s*"((?:\\.|[^"\\])*)"/g)].forEach(x=>{
-      const t=x[1].replace(/\\[nt]/g,' ').replace(/%[-+ #0-9.]*[a-zA-Z]/g,'…').replace(/\s+/g,' ').trim();
-      if(t&&t!=='…'&&!f.prints.includes(t))f.prints.push(t.length>30?t.slice(0,29)+'…':t);
+      let t=x[1].replace(/\\[nt]/g,' ').replace(/%[-+ #0-9.]*[a-zA-Z]/g,'…').replace(/[=\-*#_~]{3,}/g,' ').replace(/\s+/g,' ').trim();
+      if(t&&(t.match(/[A-Za-z]/g)||[]).length>=3&&!f.prints.includes(t))f.prints.push(t.length>22?t.slice(0,21).trim()+'…':t);
     });
     f.prints=f.prints.slice(0,3);
     const rl=[...f.cl.matchAll(/\breturn\s+(-?\d+)\s*;/g)];f.retLit=rl.length?rl[rl.length-1][1]:null;
@@ -774,7 +769,7 @@ function ioPhrases(f){
   const p=[];
   if(f.stdinOps.length)p.push('asks the user to type something');
   if(f.args)p.push('reads options given when the program is launched');
-  if(f.stdoutOps.length)p.push('shows '+(f.prints.length?joinList(f.prints.map(s=>'"'+s+'"'))+' ':'messages ')+'on screen');
+  if(f.stdoutOps.length)p.push('shows '+(f.prints.length?joinList(f.prints.slice(0,2).map(s=>'"'+s+'"'))+' ':'messages ')+'on screen');
   return p;
 }
 const consoleSent=fs=>fs.filter(f=>f.stdinOps.length||f.args).slice(0,2).map(f=>' '+f.name+'() also '+joinList(ioPhrases(f).filter(x=>!/on screen$/.test(x)))+'.').join('');
@@ -905,7 +900,7 @@ function nodeH(n,compact,dense){
   return compact?44:52;
 }
 function layoutGraph(ns,raw,quiet){
-  const cw=quiet?158:188,gp=quiet?54:72;
+  const cw=quiet?190:200,gp=quiet?64:76;
   const dense=ns.filter(n=>n.type==='proc').length>8,VG=quiet||dense?14:22;
   const nodes=ns.map(n=>({...n,compact:quiet}));
   nodes.forEach(n=>{n.h=nodeH(n,quiet,dense);});
@@ -1075,8 +1070,7 @@ function SummaryCard({stage,edit,ver,onEdit,onReset}){
     h('div',{className:'lbl'},"What's going on"),
     h(Editable,{key:stage.id+'w'+ver,value:what,onCommit:t=>onEdit('what',t,stage.what)}),
     h('div',{className:'lbl'},"Why it's done this way"),
-    h(Editable,{key:stage.id+'y'+ver,value:why,onCommit:t=>onEdit('why',t,stage.why)}),
-    chips.length>0&&h('div',{className:'chips'},chips.map((c,i)=>h('span',{key:i,className:'chip'},h(Icon,{name:c.t==='file'?'doc':c.t==='struct'?'table':'flow',size:13}),c.n)),extra>0&&h('span',{className:'hint'},'+'+extra+' more')));
+    h(Editable,{key:stage.id+'y'+ver,value:why,onCommit:t=>onEdit('why',t,stage.why)}));
 }
 function CodeCard({stage}){
   const [full,setFull]=useState(false);
@@ -1103,8 +1097,8 @@ function Canvas({graph,stage}){
   },[]);
   const g=graph||{W:1,H:1,nodes:[],edges:[],colLabels:[],empty:true};
   const q=!!g.quiet;
-  const sc=Math.max(.55,Math.min((sz.w-48)/g.W,(sz.h-48)/g.H,1.6));
-  return h('div',{className:'panel',ref},
+  const sc=Math.max(.5,Math.min((sz.w-48)/g.W,1.25));
+  return h('div',{className:'panel',ref,style:{height:Math.max(240,Math.round(g.H*sc)+110)}},
     h('div',{className:'badge'},h('b',null,stage.num),q?'Everything at a glance':stage.title),
     h('div',{className:'keys'},'← → to move between stages'),
     g.empty?h('div',{className:'empty'},'Nothing to draw for this stage.'):
@@ -1169,6 +1163,7 @@ function App(){
   const graph=useMemo(()=>{try{return buildGraph(model,stages);}catch(e){return {byStage:{}};}},[model,stages]);
   const cur=Math.min(idx,Math.max(0,stages.length-1));
   const go=i=>setIdx(Math.max(0,Math.min(stages.length-1,i)));
+  useEffect(()=>{try{window.scrollTo(0,0);}catch(e){}},[cur]);
   useEffect(()=>{
     const onKey=e=>{
       const t=e.target;
@@ -1190,8 +1185,9 @@ function App(){
   return h('div',{className:'app'},
     h(Header,{project,stages,idx:cur,go,theme,toggleTheme:()=>setTheme(t=>t==='dark'?'light':'dark')}),
     stage?h('main',{className:'stage'},
-      h('section',{className:'left',key:stage.id+ver},h(SummaryCard,{stage,edit:edits[stage.id],ver,onEdit,onReset}),h(CodeCard,{stage})),
-      h('section',{className:'right'},h(Canvas,{graph:graph.byStage[stage.id],stage}))):
+      h('section',{className:'left',key:stage.id+ver},h(SummaryCard,{stage,edit:edits[stage.id],ver,onEdit,onReset})),
+      h('section',{className:'right',key:'d'+stage.id},h(Canvas,{graph:graph.byStage[stage.id],stage})),
+      h('section',{className:'left',key:'c'+stage.id},h(CodeCard,{stage}))):
     h('main',{className:'stage'},h('div',{className:'card empty'},h('h2',{style:{color:'var(--fg)',margin:'0 0 8px'}},'Nothing to present yet'),h('p',{style:{margin:0}},'The code has no structs, functions or file operations to map. Add a .c file in the sidebar under Manage Project Files.'))));
 }
 if(typeof window!=='undefined')window.__cflow={analyze,buildStages,buildGraph};
